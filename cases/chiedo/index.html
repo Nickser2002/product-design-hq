@@ -1,0 +1,1070 @@
+<title>Черновик кейса CHIEDO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600;700&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: колонка рассказа 680px + поле 260px справа для пометок черновика, как правки на полях спецификации; без пометок колонка встаёт по центру */
+:root {
+  --paper: #F3F4F1;
+  --sheet: #FFFFFF;
+  --ink: #16181B;
+  --ink-2: #4A4F57;
+  --ink-3: #737982;
+  --rule: #DADDD7;
+  --blue: #2346C8;
+  --blue-soft: #E6EBFA;
+  --todo: #8F5405;
+  --todo-soft: #FBEFD9;
+  --ask: #6136B8;
+  --ask-soft: #EEE7FB;
+  --have: #1D7445;
+  --have-soft: #E2F2E8;
+  --p0: #B32F25;
+  --p0-soft: #FAE4E1;
+  --shadow: 0 14px 34px -20px rgba(22, 24, 27, 0.35);
+  --font-display: 'Geologica', 'Golos Text', system-ui, sans-serif;
+  --font-body: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111315; --sheet: #191C1F; --ink: #ECEDEA; --ink-2: #B6BBC2; --ink-3: #8B919A; --rule: #2C3035;
+    --blue: #8AA4FF; --blue-soft: #1A2342; --todo: #E7AA4E; --todo-soft: #2B200F; --ask: #BBA0F7; --ask-soft: #241B38;
+    --have: #63C892; --have-soft: #11261B; --p0: #F2867B; --p0-soft: #301714;
+    --shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111315; --sheet: #191C1F; --ink: #ECEDEA; --ink-2: #B6BBC2; --ink-3: #8B919A; --rule: #2C3035;
+  --blue: #8AA4FF; --blue-soft: #1A2342; --todo: #E7AA4E; --todo-soft: #2B200F; --ask: #BBA0F7; --ask-soft: #241B38;
+  --have: #63C892; --have-soft: #11261B; --p0: #F2867B; --p0-soft: #301714;
+  --shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(30px, 4.6vw, 44px); line-height: 1.1; font-weight: 700; }
+h2 { font-size: clamp(23px, 3vw, 29px); line-height: 1.2; font-weight: 600; }
+h3 { font-size: 18px; line-height: 1.35; font-weight: 600; }
+p { margin: 0; }
+ul, ol { margin: 0; }
+a { color: var(--blue); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-3); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+}
+.eyebrow b { color: var(--blue); font-weight: 500; }
+.eyebrow .phase { color: var(--ink-3); }
+.lead { font-size: 18px; line-height: 1.55; color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+.label {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags span {
+  font-family: var(--font-mono); font-size: 12.5px; padding: 3px 10px; border-radius: 999px;
+  background: var(--sheet); border: 1px solid var(--rule); color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar-in {
+  max-width: 984px; margin: 0 auto; padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
+.brand b { color: var(--ink); font-weight: 500; }
+.bar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.count-pill {
+  font-family: var(--font-mono); font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  background: var(--todo-soft); color: var(--todo); font-variant-numeric: tabular-nums;
+}
+.switch {
+  display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px;
+  color: var(--ink-2); background: none; border: 0; cursor: pointer; padding: 4px;
+}
+.track { width: 34px; height: 20px; border-radius: 999px; background: var(--rule); position: relative; transition: background 0.2s; flex-shrink: 0; }
+.knob {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--sheet); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 0.2s;
+}
+.switch[aria-pressed="true"] .track { background: var(--blue); }
+.switch[aria-pressed="true"] .knob { transform: translateX(14px); }
+
+/* Grid: story + margin notes */
+.wrap { padding-inline: 16px; padding-block: 0 96px; }
+.row { display: grid; grid-template-columns: minmax(0, 680px) 260px; column-gap: 44px; justify-content: center; }
+.main { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.side { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.head { display: flex; flex-direction: column; gap: 10px; }
+.sec { padding-block: 72px 0; }
+.wide { max-width: 984px; margin-inline: auto; }
+body.clean .side, body.clean .draft-only { display: none; }
+body.clean .row { grid-template-columns: minmax(0, 720px); }
+@media (max-width: 1040px) {
+  .row { grid-template-columns: minmax(0, 720px); }
+  .side { margin-top: 18px; }
+}
+
+/* Margin notes */
+.note { border-radius: 8px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; border: 1px solid transparent; }
+.note-k {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+}
+.note-k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.note.todo { background: var(--todo-soft); }
+.note.todo .note-k { color: var(--todo); }
+.note.ask { background: var(--ask-soft); }
+.note.ask .note-k { color: var(--ask); }
+.note.have { background: var(--have-soft); }
+.note.have .note-k { color: var(--have); }
+.note.base { background: var(--sheet); border-color: var(--rule); }
+.note.base .note-k { color: var(--blue); }
+.note.base dl { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.note.base dt { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; }
+.note.base dt:first-child { margin-top: 0; }
+.note.base dd { margin: 0; }
+.proofs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.proof { border: 1.5px dashed var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; background: var(--sheet); }
+.proof .ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.proof p { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.ps { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; }
+.ps.have { background: var(--have-soft); color: var(--have); }
+.ps.todo { background: var(--todo-soft); color: var(--todo); }
+.ps.ask { background: var(--ask-soft); color: var(--ask); }
+.fill {
+  background: var(--todo-soft); color: var(--todo); border-radius: 4px; padding: 0 5px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.xyz {
+  text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--blue) 55%, transparent); text-underline-offset: 4px;
+}
+.xyz::before {
+  content: attr(data-k); font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+  color: var(--blue); vertical-align: super; line-height: 0; margin-right: 3px;
+}
+body.clean .xyz { text-decoration-line: none; }
+body.clean .xyz::before { content: none; }
+.xyz-key { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+
+/* Draft dashboard */
+.draft { padding-block: 36px 0; }
+.dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.big { font-family: var(--font-display); font-size: 42px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.legend { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend .n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; min-width: 1.6em; }
+.pgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.pc { display: flex; flex-direction: column; gap: 3px; align-items: stretch; }
+.pc .cells { display: flex; flex-direction: column-reverse; gap: 3px; }
+.pc .cells i { height: 11px; border-radius: 2px; background: var(--rule); }
+.pc .cells i.on { background: var(--blue); }
+.pc span { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); text-align: center; }
+.plan { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.plan li {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.plan li.now { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.plan .d { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.plan li.now .d { color: var(--blue); }
+.plan b { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+.plan p { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 860px) { .dash { grid-template-columns: minmax(0, 1fr); } .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .plan { grid-template-columns: minmax(0, 1fr); } }
+
+/* Hero */
+.hero { padding-block: 56px 0; }
+.tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tr > div { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tr p { font-size: 15.5px; line-height: 1.45; }
+@media (max-width: 560px) { .tr { grid-template-columns: minmax(0, 1fr); } }
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 24px;
+  border-top: 1px solid var(--rule); padding-top: 18px; margin: 0;
+}
+.facts div { min-width: 0; }
+.facts dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.facts dd { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.video {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); border: 0; font: inherit; font-size: 15px; font-weight: 500; cursor: not-allowed;
+}
+.video .play { width: 30px; height: 30px; border-radius: 50%; background: var(--paper); color: var(--ink); display: flex; align-items: center; justify-content: center; }
+.video .play svg { width: 12px; height: 12px; margin-left: 2px; }
+.ghost {
+  display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px; font: inherit;
+  font-size: 15px; font-weight: 500; color: var(--ink); background: transparent; border: 1px solid var(--rule); cursor: not-allowed;
+}
+
+/* Spec sheet mock */
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 16px; border-bottom: 1px solid var(--rule); }
+.sheet-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; line-height: 1.3; }
+.sheet-meta { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
+.saved { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--have); font-family: var(--font-mono); white-space: nowrap; }
+.saved::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--have); }
+.sheet-scroll { overflow-x: auto; }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 460px; }
+.sheet th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; text-align: left; padding: 10px 16px 6px; }
+.sheet td { padding: 10px 16px; border-top: 1px solid var(--rule); vertical-align: middle; }
+.sheet .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sheet .sub td { color: var(--ink-2); }
+.skel { display: inline-block; width: 64px; height: 9px; border-radius: 5px; background: var(--rule); vertical-align: middle; }
+.own { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--ink-3); margin-left: 6px; white-space: nowrap; }
+.sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-top: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 55%, var(--sheet)); }
+.total { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.total .skel { width: 96px; height: 12px; }
+.mock-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.mbtn { font-size: 13.5px; font-weight: 500; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); white-space: nowrap; }
+.mbtn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.cap { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
+
+/* Flows */
+.flow { list-style: none; padding: 0; display: flex; flex-wrap: wrap; row-gap: 8px; }
+.flow li { display: flex; align-items: center; }
+.flow li + li::before { content: "→"; color: var(--ink-3); padding-inline: 8px; }
+.flow span { border: 1px solid var(--rule); background: var(--sheet); border-radius: 6px; padding: 6px 10px; font-size: 14px; line-height: 1.35; }
+.flow.to span { background: var(--blue-soft); border-color: transparent; }
+
+/* Chain diagram: client → layer → production */
+.chain { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.node { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.node b { font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1.3; }
+.node .d { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+.node.hot { background: var(--p0-soft); border-color: transparent; }
+.node.hot .label { color: var(--p0); }
+.node.ui { background: var(--blue-soft); border: 2px solid var(--blue); }
+.node.ui .label { color: var(--blue); }
+.arr { display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 18px; }
+.chain-note { border: 1px dashed var(--ink-3); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 640px) { .chain { grid-template-columns: minmax(0, 1fr); } .arr { transform: rotate(90deg); height: 22px; } }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.45; }
+.tbl th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+.tbl td { padding: 11px 14px; vertical-align: top; }
+.tbl tr + tr td { border-top: 1px solid var(--rule); }
+.tbl td:first-child { font-weight: 500; }
+.tbl .n { font-family: var(--font-mono); color: var(--ink-3); font-weight: 400; width: 2.4em; }
+.tbl .ref { font-family: var(--font-mono); font-size: 12.5px; color: var(--blue); white-space: nowrap; font-weight: 400; }
+.tbl .q { color: var(--ink-3); }
+.tbl.wide-t table { min-width: 620px; }
+.tbl .ours td { background: var(--blue-soft); }
+.prio { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; padding: 0 6px; border-radius: 4px; margin-right: 6px; }
+.prio.p0 { background: var(--p0-soft); color: var(--p0); }
+.prio.p1 { border: 1px solid var(--rule); color: var(--ink-2); }
+
+/* Two columns */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.two ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+@media (max-width: 600px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* Hypothesis */
+.hcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.hcard p.h { font-family: var(--font-display); font-size: 20px; line-height: 1.42; font-weight: 500; }
+.hyp { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.45fr); gap: 10px; align-items: stretch; }
+.hyp .hcard.old { background: transparent; }
+.hyp .hcard.old p.h { font-size: 17px; color: var(--ink-2); }
+.hyp .hcard.new { border: 2px solid var(--blue); }
+.hyp-arrow { display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 22px; }
+@media (max-width: 640px) { .hyp { grid-template-columns: minmax(0, 1fr); } .hyp-arrow { transform: rotate(90deg); height: 26px; } }
+.checks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.checks li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
+.checks li::before { content: ""; width: 14px; height: 14px; margin-top: 5px; border: 1.5px solid var(--blue); border-radius: 4px; }
+
+/* Research */
+.jtbd { margin: 0; padding: 20px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 10px; }
+.jtbd p { font-family: var(--font-display); font-size: 20px; line-height: 1.42; font-weight: 500; }
+.limits { border: 1px dashed var(--ink-3); border-radius: 10px; padding: 12px 16px; font-size: 14.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+
+/* Scope */
+.outs { list-style: none; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.outs li { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.outs b { font-weight: 500; }
+.outs span { color: var(--ink-2); }
+@media (max-width: 560px) { .outs li { grid-template-columns: minmax(0, 1fr); } }
+
+/* Decisions */
+.dec { display: flex; flex-direction: column; gap: 12px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.dec .q { display: flex; gap: 10px; align-items: baseline; }
+.dec .q .label { color: var(--blue); }
+.opts { display: flex; flex-direction: column; gap: 4px; }
+.opt { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 8px; font-size: 15px; line-height: 1.45; }
+.opt .l { font-family: var(--font-mono); color: var(--ink-3); }
+.opt.pick { background: var(--blue-soft); }
+.opt .t { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); white-space: nowrap; }
+.opt .t.test { color: var(--ink-3); }
+@media (max-width: 540px) { .opt { grid-template-columns: 22px minmax(0, 1fr); } .opt .t { grid-column: 2; } }
+.why { font-size: 15px; color: var(--ink-2); }
+.why b { color: var(--ink); font-weight: 500; }
+.statuses { display: flex; flex-wrap: wrap; gap: 6px; }
+.st { font-family: var(--font-mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); }
+.st.on { background: var(--have-soft); color: var(--have); border-color: transparent; }
+
+/* Screens */
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.scr {
+  aspect-ratio: 16 / 10; max-width: 100%; border: 1.5px dashed var(--rule); border-radius: 10px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 12px;
+  background: repeating-linear-gradient(-45deg, transparent 0 11px, color-mix(in srgb, var(--rule) 45%, transparent) 11px 12px);
+}
+.scr.big { grid-column: 1 / -1; aspect-ratio: 16 / 8; }
+.scr.play-ph { justify-content: center; align-items: center; text-align: center; }
+.scr.play-ph .play { width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.scr.play-ph .play svg { width: 16px; height: 16px; margin-left: 3px; }
+.scr b { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.scr span { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+@media (max-width: 560px) { .screens { grid-template-columns: minmax(0, 1fr); } .scr.big { aspect-ratio: 16 / 10; } }
+
+/* Test */
+.crit { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+.crit .label { color: color-mix(in srgb, var(--paper) 65%, transparent); }
+.crit p { font-family: var(--font-display); font-size: 19px; line-height: 1.42; font-weight: 500; }
+.ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .ba { grid-template-columns: minmax(0, 1fr); } }
+
+.sources { font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 16px; line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) { .track, .knob { transition: none; } }
+</style>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><b>CHIEDO</b> · черновик кейса v0.9 · 19.10.2026</div>
+    <div class="bar-right">
+      <span class="count-pill draft-only"><span id="gap-total">0</span> <span id="gap-word">пробелов</span></span>
+      <button type="button" class="switch" id="notes-toggle" aria-pressed="true">
+        <span class="track"><span class="knob"></span></span>Пометки черновика
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ═══ Состояние черновика ═══ -->
+<section class="draft draft-only wide" aria-label="Состояние черновика">
+  <div class="dash">
+    <div class="tile">
+      <div class="label">Пробелы в кейсе</div>
+      <div class="big" id="gap-total-2">0</div>
+      <ul class="legend">
+        <li><i style="background:var(--todo)"></i><span class="n" data-count="todo">0</span>доделать реальной работой</li>
+        <li><i style="background:var(--ask)"></i><span class="n" data-count="ask">0</span>уточнить у команды</li>
+        <li><i style="background:var(--have)"></i><span class="n" data-count="have">0</span>материал уже есть</li>
+        <li><i style="background:var(--blue)"></i><span class="n" data-count="base">0</span>оснований записано</li>
+        <li><i style="background:var(--ink-3)"></i><span class="n" data-count="proof">0</span>доказательств в плане</li>
+      </ul>
+    </div>
+    <div class="tile">
+      <div class="label">Оценка P01–P12</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="big">4</span><span class="muted small">из 36 · цель к Product Camp: 24</span></div>
+      <div class="pgrid" id="pgrid" aria-label="Оценка по критериям: P01 1, P02 1, P03 1, P10 1, остальные 0"></div>
+      <p class="small muted">Цель: по 2 балла на каждый критерий, то есть основание и логика есть везде.</p>
+    </div>
+    <div class="tile">
+      <div class="label">До Product Camp</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="big" id="days-left">44</span><span class="muted small" id="days-word">дня до конца ноября</span></div>
+      <p class="small muted">Шести недель хватает на интервью, бенчмаркинг, прототип, один тест и упаковку, если идти по плану ниже.</p>
+    </div>
+  </div>
+  <ol class="plan" id="plan">
+    <li data-start="2026-10-19" data-end="2026-10-25"><span class="d">19–25 окт</span><b>Факты</b><p>Ответы Артура по форме, доступ к рабочему сервису, скрины MVP 1. Отметить свои экраны в Figma.</p></li>
+    <li data-start="2026-10-26" data-end="2026-11-01"><span class="d">26 окт – 1 ноя</span><b>Исследование</b><p>Новые интервью не нужны, 17 уже есть. Сводная таблица находок, скрины 2–3 сервисов из бенчмаркинга, разговор с одним менеджером.</p></li>
+    <li data-start="2026-11-02" data-end="2026-11-15"><span class="d">2–15 ноя</span><b>Дизайн</b><p>Сценарий, экран проекта со всеми состояниями, КП, кликабельный прототип.</p></li>
+    <li data-start="2026-11-16" data-end="2026-11-22"><span class="d">16–22 ноя</span><b>Проверка</b><p>Юзабилити-тест на 5 участниках, правки по результатам, вторая версия.</p></li>
+    <li data-start="2026-11-23" data-end="2026-11-30"><span class="d">23–30 ноя</span><b>Упаковка</b><p>Сократить текст, видео прототипа и видеоразбор в Loom, ревью у наставника, пробная защита.</p></li>
+  </ol>
+</section>
+
+<!-- ═══ Шапка кейса ═══ -->
+<section class="row hero">
+  <div class="main">
+    <div class="eyebrow"><span>B2B</span><span>Веб-платформа</span><span>HoReCa</span><span>2026</span></div>
+    <h1>CHIEDO Design: от каталога мебели к готовому КП для заказчика</h1>
+    <p class="lead">Мебельная фабрика из Кирова делает B2B-платформу для дизайнеров и комплектаторов, которые обставляют кафе, рестораны и бары. Сейчас каждый расчёт проекта проходит через отдел менеджеров: долго, дорого, и качество зависит от менеджера.</p>
+    <div class="tr">
+      <div><span class="label">Задача</span><p>Дать клиенту самому собрать проект и получить КП без переписки с менеджером</p></div>
+      <div><span class="label">Результат</span><p><span class="fill">Главный результат теста</span>. Пилот на реальных заказах пока не запущен</p></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Команда</dt><dd>5 человек: PM, CEO, разработчик, QA и я</dd></div>
+      <div><dt>Моя зона</dt><dd>UX/UI MVP 2.0: сценарий проекта, КП и запрос расчёта</dd></div>
+      <div><dt>Срок</dt><dd><span class="fill">месяц – месяц 2026, N месяцев</span></dd></div>
+      <div><dt>Статус</dt><dd>MVP 1 на тестовом окружении, MVP 2.0 в проектировании</dd></div>
+      <div><dt>Платформа</dt><dd>Веб, десктоп</dd></div>
+    </dl>
+    <div class="actions">
+      <button type="button" class="video" disabled title="Ссылка на Loom появится после записи">
+        <span class="play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z" fill="currentColor"/></svg></span>
+        Видеоразбор кейса · 5 мин
+      </button>
+      <button type="button" class="ghost" disabled title="Ссылка на прототип появится после сборки">Прототип в Figma</button>
+    </div>
+
+    <div>
+      <div class="sheet" aria-label="Схема экрана проекта">
+        <div class="sheet-head">
+          <div>
+            <div class="label">Проект</div>
+            <div class="sheet-title">Кальянная «Мята»</div>
+            <div class="sheet-meta">Киров · 80 мест · мебель установить к 1 октября</div>
+          </div>
+          <span class="saved">Сохранено · 14:32</span>
+        </div>
+        <div class="sheet-scroll">
+          <table>
+            <thead><tr><th>Позиция</th><th class="num">Кол-во</th><th class="num">Цена, предв.</th></tr></thead>
+            <tbody>
+              <tr><td>Стол «Рокки»</td><td class="num">20 шт</td><td class="num"><span class="skel"></span></td></tr>
+              <tr><td>Кресло «Тока», велюр</td><td class="num">40 шт</td><td class="num"><span class="skel"></span></td></tr>
+              <tr><td>Диван</td><td class="num">4 шт</td><td class="num"><span class="skel"></span></td></tr>
+              <tr><td>Банкетка</td><td class="num">6 шт</td><td class="num"><span class="skel"></span></td></tr>
+              <tr class="sub"><td>Доставка</td><td class="num">—</td><td class="num"><span class="skel"></span></td></tr>
+              <tr class="sub"><td>Сборка</td><td class="num">—</td><td class="num"><span class="skel"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sheet-foot">
+          <div class="total">Итого, предварительно <span class="skel"></span></div>
+          <div class="mock-btns" aria-hidden="true"><span class="mbtn">Запросить расчёт</span><span class="mbtn primary">Сформировать КП</span></div>
+        </div>
+      </div>
+      <p class="cap draft-only">Схема на демо-данных «Мята» из показа MVP 19 августа. Заменить на настоящий экран из Figma.</p>
+    </div>
+    <div class="ba">
+      <div class="scr"><b>Было · MVP 1</b><span>Экран проекта в текущей версии</span></div>
+      <div class="scr"><b>Стало · MVP 2.0</b><span>Тот же экран после переработки</span></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>PRD 6.1 и разбор S15.</dd><dt>Почему так</dt><dd>Лид смотрит портфолио 2–3 минуты (S15). Шапка сразу отвечает: для кого, какая проблема, что решили, кто делал, сколько длилось.</dd></dl></div>
+    <div class="note todo"><div class="note-k">Доделать</div>Главный экран из Figma вместо схемы и скрин MVP 1 для «было». Снять на неделе «Факты».</div>
+    <div class="note ask"><div class="note-k">Уточнить</div>С какого месяца ты в проекте. Состав команды уточнён 19.10: PM Артур, CEO Александр, разработчик, QA и ты.</div>
+    <div class="note ask"><div class="note-k">Уточнить</div>Название продукта в кейсе. На созвоне 19.10 Артур сказал, что название Dizio согласовано, но по базе знаний оно ещё ждёт патентного бюро.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>Доступ к рабочему сервису: серверы нужно оплатить, Артур подтвердил 19.10. После доступа — скрины MVP 1 для «было».</div>
+    <div class="note todo"><div class="note-k">Доделать</div>Видеоразбор в Loom на 5 минут: задача, гипотеза, барьеры, решение, итог. Записать в последнюю неделю.</div>
+  </aside>
+</section>
+
+<!-- ═══ 01 Контекст ═══ -->
+<section class="row sec" id="context">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>01</b><span>Контекст</span><span class="phase">· Исследуем</span></div>
+      <h2>Расчёт проекта идёт через посредника</h2>
+    </div>
+    <div class="tags"><span><span class="fill">40</span> менеджеров</span><span><span class="fill">N</span> дней до первой цены</span><span><span class="fill">M</span> уточнений на заявку</span></div>
+    <div class="chain">
+      <div class="node"><span class="label">Клиент</span><b>Дизайнер, комплектатор</b><span class="d">Собирает спецификацию объекта и пишет менеджеру</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="node hot"><span class="label">Узкое место</span><b>Отдел менеджеров</b><span class="d">Пересказывает ТЗ производству и считает вручную</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="node"><span class="label">Фабрика</span><b>Производство</b><span class="d">Знает цены, сроки, материалы и что можно изготовить</span></div>
+    </div>
+    <p>Данные для расчёта есть у производства, а клиент получает их через менеджера. Качество расчёта зависит от того, к кому попала заявка. По дороге теряется контекст: сменился менеджер, потерялось сообщение, забыли про доставку.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Кто</th><th>Что делает</th><th>Что важно</th></tr></thead>
+        <tbody>
+          <tr><td>Дизайнер, комплектатор</td><td>Собирает спецификацию</td><td>Быстро получить цену и КП для заказчика</td></tr>
+          <tr><td>Заказчик</td><td>Согласует и платит</td><td>Уложиться в бюджет и срок открытия</td></tr>
+          <tr><td>Менеджер фабрики</td><td>Считает цену</td><td>Полная заявка без пересказов</td></tr>
+          <tr><td>Фабрика</td><td>Производит</td><td>Постоянные партнёры с повторными объектами</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">запросить</span></div><p>Данные из CRM: заявок в месяц, время до первой цены. 2–3 числа или простой график</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">запросить</span></div><p>Обезличенный фрагмент переписки клиента с менеджером, где виден пересказ ТЗ и уточнения. PRD 6.2 советует приложить пример исходных данных</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note ask"><div class="note-k">Уточнить</div>Цифры «как было» — в форме для Артура. Без них не пишем «сократили время».</div>
+    <div class="note ask"><div class="note-k">Уточнить</div>40 менеджеров: на созвоне 19.10 прозвучало и 15, и 40. Точную цифру даст Макс, вопрос 1 в форме.</div>
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>40 менеджеров и разный опыт — интервью с CEO, со слов Никиты. Боли дизайнеров — отчёт встречи 19.08, это сводка автоматических summary. Ретроспектива Miro.</dd><dt>Почему так</dt><dd>PRD 6.2: в B2B показать, кто действует, кто платит, кто получает эффект, и как устроена польза.</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 02 Роль ═══ -->
+<section class="row sec" id="role">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>02</b><span>Роль</span></div>
+      <h2>Что делал я, а что команда</h2>
+    </div>
+    <div class="two">
+      <div class="head">
+        <div class="label">Я</div>
+        <ul>
+          <li>Аудит MVP 1 до оценки доработок</li>
+          <li>Нашёл проблему с восстановлением доступа, мешавшую пилоту</li>
+          <li>Разделил находки исследования на проблемы, гипотезы и баги</li>
+          <li>UX/UI MVP 2.0 по дорожной карте</li>
+          <li>Тестирование и валидация пилота</li>
+        </ul>
+      </div>
+      <div class="head">
+        <div class="label">Команда</div>
+        <ul class="muted">
+          <li>PM: стратегия, сегменты, объём</li>
+          <li>Разработчик: MVP 1</li>
+          <li>Независимый QA: два круга тестирования</li>
+          <li>Другой дизайнер: UI-концепция, в кейсе не показываю</li>
+        </ul>
+      </div>
+    </div>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">разрешение</span></div><p>Фрагмент дорожной карты, где ты назначен ответственным за UX/UI MVP 2.0</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">найти</span></div><p>Скрин твоего аудита MVP 1 или рабочего пространства, которое ты завёл</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note ask"><div class="note-k">Уточнить</div>Кто вёл тест MVP 1 в сентябре: ты или Артур? Интервью марта–апреля, судя по базе знаний, вёл Артур — в кейсе подписываем их как работу команды. Дизайн-лид спросит об этом первым (P01).</div>
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Рабочая переписка, дорожная карта, где ты назначен на редизайн, отчёт 19.08.</dd><dt>Почему так</dt><dd>P01: честный статус и вклад, отдельно — что сделано не тобой.</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 03 Запрос бизнеса ═══ -->
+<section class="row sec" id="h0">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>03</b><span>Запрос бизнеса</span><span class="phase">· Исследуем</span></div>
+      <h2>Начали с гипотезы: связать клиента с производством напрямую</h2>
+    </div>
+    <p>CEO на интервью: опытных менеджеров мало, большинство — новички, которые не могут толком проконсультировать. Это слова, а не замер.</p>
+    <div class="hcard">
+      <div class="label">H0</div>
+      <p class="h"><span class="xyz" data-k="X">Если мы дадим дизайнеру или комплектатору самому собрать проект и получить предварительный расчёт по данным производства</span>, <span class="xyz" data-k="Y">то увеличим долю проектов, рассчитанных без участия менеджера</span>, <span class="xyz" data-k="Z">потому что интерфейс считает одинаково точно для всех, а качество расчёта у менеджеров зависит от опыта и у большинства его не хватает</span>.</p>
+    </div>
+    <p class="xyz-key draft-only">X — что меняем · Y — какая метрика изменится · Z — почему это сработает</p>
+    <div class="chain">
+      <div class="node"><span class="label">Клиент</span><b>Дизайнер, комплектатор</b><span class="d">Сам собирает проект и видит предварительную цену</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="node ui"><span class="label">Интерфейс</span><b>CHIEDO Design</b><span class="d">Считает типовые позиции по прайсу и правилам производства</span></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="node"><span class="label">Фабрика</span><b>Производство</b><span class="d">Получает полную заявку без пересказа</span></div>
+    </div>
+    <p class="chain-note">Менеджер подключается только к нестандартным изделиям.</p>
+    <p class="muted"><b>Что не должно ухудшиться:</b> точность предварительной цены и проверка нестандарта специалистом.</p>
+    <p>Что получает сам клиент, кроме скорости, было неясно. Это и пошли проверять.</p>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">запросить</span></div><p>Кадр и цитата из настоящего интервью с CEO про работу менеджеров, с датой октября. Вопрос 14 в форме</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Бэклог команды за апрель: фича «КП за 60 минут без касания менеджера» с высшим приоритетом. Интервью с CEO — со слов Никиты. Формулировка — твоя.</dd><dt>Почему так</dt><dd>Формула XYZ с интенсива школы. H0 оставлена, чтобы было видно, как исследование её поменяло (S05, кейс ПроДокторов). Цифры «как было» стоят в разделе 01.</dd></dl></div>
+    <div class="note ask"><div class="note-k">Уточнить</div>Интервью с CEO про менеджеров не записано. Записать короткое настоящее интервью — вопрос 14 в форме.</div>
+    <div class="note have"><div class="note-k">Есть</div>Артур 19.10: проблема «расчёт через посредника» выбрана правильно, от неё не отходить.</div>
+  </aside>
+</section>
+
+<!-- ═══ 04 Исследование ═══ -->
+<section class="row sec" id="research">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>04</b><span>Исследование</span><span class="phase">· Исследуем</span></div>
+      <h2>Клиенту нужны сроки и готовое КП, а не калькулятор</h2>
+    </div>
+    <div class="tags"><span>17 интервью, март–апрель</span><span>3 теста MVP 1, сентябрь</span><span>89 гипотез в реестре</span><span>6 проблем</span><span>4 блокера</span></div>
+    <div class="head">
+      <div class="label">Этап 1 · Интервью с дизайнерами, комплектаторами и рестораторами, март–апрель</div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Вывод команды</th><th>Из чего следует</th></tr></thead>
+          <tbody>
+            <tr><td>Сроки — боль номер один</td><td>«Сроки = боль #1 по всем кастдевам без исключения». Молчание при срыве бьёт по отношениям сильнее самого срыва</td></tr>
+            <tr><td>Надёжный менеджер важнее компании</td><td>«Хороший менеджер важнее хорошей компании» — у двух респондентов</td></tr>
+            <tr><td>Дизайнер мыслит проектом, а не корзиной</td><td>Повторяется с марта по сентябрь</td></tr>
+            <tr><td>Результат работы — готовое КП</td><td>Экран не скриншотят, нужен нормальный файл для заказчика</td></tr>
+            <tr><td>Процент дизайнеру не отличает</td><td>«Процент все предлагают»</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="label">Этап 2 · Тест рабочего MVP 1, сентябрь</div>
+    <dl class="facts">
+      <div><dt>Кто</dt><dd>B2B-комплектатор, дизайнер жилых интерьеров, <span class="fill">третий участник</span></dd></div>
+      <div><dt>Кто вёл</dt><dd><span class="fill">Артур или я</span></dd></div>
+      <div><dt>Задание</dt><dd>Пройти путь от регистрации до КП на рабочем MVP 1</dd></div>
+    </dl>
+    <div class="tbl wide-t">
+      <table>
+        <thead><tr><th>Проблема</th><th>Причина</th><th>Факт из сессии</th></tr></thead>
+        <tbody>
+          <tr><td><span class="prio p0">P0</span>Данные проекта пропадают</td><td>Нет автосохранения</td><td>Участник ушёл со страницы, введённое исчезло</td></tr>
+          <tr><td><span class="prio p0">P0</span>Каждый товар — отдельный круг через каталог</td><td>Кнопка «Добавить товары» пропадает после первого, мультивыбора нет</td><td>Для каждой позиции заново переходил между проектом и каталогом</td></tr>
+          <tr><td><span class="prio p0">P0</span>Полный проект не собирается</td><td>Нельзя добавить свою или стороннюю позицию</td><td>Не нашёл, как добавить своё производство</td></tr>
+          <tr><td><span class="prio p0">P0</span>Цена от количества неверная</td><td>Ошибка в формуле оптовой цены</td><td>Участник заметил ошибку в расчёте</td></tr>
+          <tr><td><span class="prio p1">P1</span>Непонятно, что будет после отправки</td><td>Не показаны адресат, срок и статус</td><td>Не понял, кому уйдёт заявка и что дальше</td></tr>
+          <tr><td><span class="prio p1">P1</span>Итог КП неполный</td><td>Нет полей для доставки и сборки</td><td>В итоговую сумму не вошли доставка и сборка</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tags"><span>+ КП в PDF — первая положительная реакция</span><span>+ цена от количества</span><span>+ 3D и чертежи в карточке</span></div>
+    <figure class="jtbd">
+      <div class="label">Рабочая задача пользователя</div>
+      <p>Когда я комплектую коммерческий объект, я хочу собрать все позиции, доставку, сборку и сроки в одном проекте, чтобы быстро подготовить полное предложение заказчику без переноса данных между системами.</p>
+    </figure>
+    <div class="limits">
+      <div class="label">Ограничения</div>
+      <p>Выводы этапа 1 взяты из таблиц и сводок команды, а не из расшифровок, и число интервью в разных таблицах расходится: 7, 14 и 17. В этапе 2 не все участники из HoReCa. Оба этапа качественные: они дают гипотезы, а не долю пользователей.</p>
+    </div>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps have draft-only">есть</span></div><p>Фрагмент таблицы «Итоги кастдева MVP1» с приоритетами P0–P2</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">запросить</span></div><p>Скрин CustDev-таблицы на 17 интервью, имена скрыть</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">сделать</span></div><p>Сводная таблица «участник × проблема». В S15 такие сводки хвалили</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">запросить</span></div><p>2–3 короткие цитаты из расшифровок Plaud. Кадр созвона — только если есть видеозапись именно этих сессий (вопрос 10 в форме)</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">снять</span></div><p>Кадр повторного созвона с 1–2 участниками весенних интервью: что изменилось с весны. Подписываем октябрём, а не весной</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Этап 1 — CustDev-таблица Артура (17 интервью, 12.03–17.04) и база знаний проекта от 16.10. Этап 2 — итоги кастдева MVP1 и сводки сессий 02.09. Реестр гипотез — материал Артура: что из него показывать, согласуем (вопрос 13 в форме).</dd><dt>Почему так</dt><dd>Формат «проблема — причина — факт» из S15. PRD 6.3: отделять факты от интерпретаций.</dd></dl></div>
+    <div class="note have"><div class="note-k">Есть</div>Новые интервью для этапа 1 не нужны: 17 уже есть. Нужен тест нового решения (раздел 10), его и записываем на видео.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>S15: проблему подтвердить тремя источниками. Для CHIEDO: данные фабрики по заявкам, интервью с клиентами, слова CEO и менеджеров.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>Восстановить, в какой сессии была каждая проблема. Писать «у 2 из 3», а не «у всех».</div>
+  </aside>
+</section>
+
+<!-- ═══ 05 Бенчмаркинг ═══ -->
+<section class="row sec" id="bench">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>05</b><span>Бенчмаркинг</span><span class="phase">· Исследуем</span></div>
+      <h2>Расчёт цены у всех спрятан за менеджером</h2>
+    </div>
+    <p>Сравнили механики сборки проекта и запроса цены у двух лагерей: инструментов дизайнера и кабинетов производителей.</p>
+    <div class="tags"><span>35 сервисов просмотрено</span><span>8 в таблице</span><span>октябрь 2026</span></div>
+    <div class="tbl wide-t">
+      <table>
+        <thead><tr><th>Сервис</th><th>Проект из многих позиций</th><th>Своя позиция</th><th>Документ для заказчика</th><th>Запрос цены и статус</th><th>Цена</th></tr></thead>
+        <tbody>
+          <tr class="ours"><td>CHIEDO, MVP 1</td><td>Да</td><td>Нет</td><td>КП в PDF</td><td>Статус есть, но непонятен</td><td>Предварительная сразу</td></tr>
+          <tr><td>Programa</td><td>Да</td><td>Да, клиппер</td><td>Онлайн-расписание и quote</td><td>Запрос из строки, статус <span class="q">?</span></td><td>Проектная по запросу</td></tr>
+          <tr><td>Fohlio</td><td>Да, по зонам</td><td>Да, из ссылки или PDF</td><td>Спецификация, доставка отдельной статьёй</td><td>Видно только «вендор открыл»</td><td>После сравнения предложений</td></tr>
+          <tr><td>Houzz Pro</td><td>Да, по комнатам</td><td>Да, клиппер</td><td>Веб-предложение с подписью</td><td class="q">?</td><td>Из клиппера сразу</td></tr>
+          <tr><td>Sophie Conran Trade</td><td>Конфигурация под проект</td><td class="q">?</td><td>Брендированное quote клиенту</td><td class="q">?</td><td>Trade-цена</td></tr>
+          <tr><td>СпартакМеб</td><td>Нет, собирает менеджер</td><td class="q">?</td><td>КП от менеджера, цена 90 дней</td><td>Ответ за 30 минут, без статуса</td><td>По заявке</td></tr>
+          <tr><td>Romatti</td><td>Нет, присылаешь файлы</td><td>Через менеджера</td><td>КП в день обращения</td><td>Статус <span class="q">?</span></td><td>По заявке</td></tr>
+          <tr><td>INMYROOM PRO</td><td>Заказ у многих поставщиков</td><td class="q">?</td><td>КП без менеджера</td><td>Статусы заказов, не заявок</td><td>Сразу</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">«?» — в публичных материалах не нашли. Закрытые кабинеты не открывали.</p>
+    <div class="head">
+      <div class="label">Прямые конкуренты · 30 HoReCa-фабрик, анализ команды 17.10</div>
+      <div class="tags"><span>цены на сайте — у 8 из 30</span><span>открытая ставка дизайнерам — у 3 из 30</span><span>3D-модели — у 5 из 30</span></div>
+      <p class="muted">Сроки с неустойкой фиксирует Regatto, у большинства они не зафиксированы. Тайный покупатель в марте: у конкурентов КП без срока действия, кто-то не перезвонил после заявки; быстрее всех КП у «Премьера» — за 15 минут.</p>
+    </div>
+    <div class="head">
+      <div class="label">Вывод · черновик</div>
+      <div class="two">
+        <div class="head"><div class="label">Не нашли ни у кого</div><ul>
+          <li>Видимый статус заявки, пока цены ещё нет</li>
+          <li>Доставку и сборку строками КП, которые заполняет сам пользователь</li>
+          <li>Свою позицию в кабинете производителя</li>
+          <li>Сквозной поток «дизайнер → менеджер фабрики → заказчик»</li>
+        </ul></div>
+        <div class="head"><div class="label">Стандарт рынка</div><ul>
+          <li>Проект из многих позиций</li>
+          <li>Документ для заказчика без участия менеджера</li>
+          <li>Закреплённый менеджер</li>
+          <li>Цена каталога сразу, цена проекта по запросу</li>
+        </ul></div>
+        <div class="head"><div class="label">Берём себе</div><ul>
+          <li>Шаг «менеджер открыл заявку» в статусах (Fohlio)</li>
+          <li>Адресат и срок ответа на экране отправки (СпартакМеб)</li>
+          <li>Поле «КП действительно до» (СпартакМеб)</li>
+          <li>Доставку и сборку отдельными статьями (Fohlio)</li>
+        </ul></div>
+        <div class="head"><div class="label">Не берём и почему</div><ul>
+          <li>Клиппер с любого сайта: фабрика не отвечает за чужие товары</li>
+          <li>Мгновенную цену на всё: нестандарт считают вручную</li>
+          <li>Сравнение поставщиков: поставщик один</li>
+          <li>Свои позиции: продукт продаёт только каталог фабрики (Р3)</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">снять</span></div><p>Скрины механик 2–3 сервисов из таблицы: экран отправки заявки, вид КП</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note ask"><div class="note-k">Уточнить</div>Вывод — черновик Claude. Прочитай и покритикуй, после этого он станет твоим.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>Проверить руками 2–3 строки (INMYROOM PRO, Romatti, СпартакМеб): зарегистрироваться, где можно, и снять скрины. Данные собраны нейросетью с публичных страниц.</div>
+    <div class="note have"><div class="note-k">Есть</div>Конкурентный анализ команды Dizio (30 HoReCa-фабрик, 17.10) и тайный покупатель (15.03). Они про позиционирование; механику проекта и КП там не сравнивали, для этого наша таблица.</div>
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Исследование 19.10.2026 по публичным страницам 35 сервисов, отчёт «Бенчмаркинг B2B платформ для CHIEDO». Строка Валты убрана: её источник — кейс выпускника, а не продукт.</dd><dt>Почему так</dt><dd>S15: бенчмаркинг заканчивается таблицей функций и выводом. PRD 6.4: сравнивать механики и объяснить, что нельзя перенести.</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 06 Новая гипотеза ═══ -->
+<section class="row sec" id="h1">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>06</b><span>Новая гипотеза</span><span class="phase">· Фокусируемся</span></div>
+      <h2>Сдвинули фокус на КП, которое клиент отдаёт заказчику</h2>
+    </div>
+    <div class="hyp">
+      <div class="hcard old"><div class="label">Было · H0</div><p class="h">Типовой расчёт без отдела менеджеров</p></div>
+      <div class="hyp-arrow" aria-hidden="true">→</div>
+      <div class="hcard new"><div class="label">Стало · H1</div><p class="h"><span class="xyz" data-k="X">Если мы дадим собрать в одном проекте позиции из каталога фабрики, доставку и сборку и сформировать КП одной кнопкой</span>, <span class="xyz" data-k="Y">то увеличим долю проектов, доведённых до КП</span>, <span class="xyz" data-k="Z">потому что дизайнеру или комплектатору нужен готовый документ для заказчика, а без него он возвращается в Excel</span>.</p></div>
+    </div>
+    <p>Цель бизнеса та же: меньше типовых заявок через менеджеров. Но совсем убрать менеджера не выходит: гипотеза «сервис без менеджера» подтвердилась частично, клиентам нужен кабинет плюс ответственный человек. Поэтому выгода теперь начинается с клиента, а менеджер остаётся для нестандарта.</p>
+    <div class="head">
+      <div class="label">Как поймём, что гипотеза верна</div>
+      <ul class="checks">
+        <li>Клиент доходит до готового КП без подсказок</li>
+        <li>По ходу не уходит в Excel или на сайт поставщика</li>
+        <li>Менеджер начинает расчёт без дополнительных вопросов</li>
+      </ul>
+    </div>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">снять</span></div><p>Цитата участника про КП или Excel из новых интервью. Она подтверждает Z в гипотезе</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Рабочая задача и реакция на КП — итоги кастдева MVP1. «Сервис без менеджера» — реестр гипотез команды, Г-35: подтвердилась частично.</dd><dt>Почему так</dt><dd>Смена гипотезы по данным сильнее гипотезы, которая просто «подтвердилась» (S05, кейсы ПроДокторов и Мегамаркета).</dd></dl></div>
+    <div class="note have"><div class="note-k">Есть</div>Целевых процентов нет специально. S15 спрашивает «почему 10%, а не 5%?» — цифру ставим только с обоснованием.</div>
+  </aside>
+</section>
+
+<!-- ═══ 07 Границы ═══ -->
+<section class="row sec" id="scope">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>07</b><span>Границы</span></div>
+      <h2>Один сценарий подробно, остальная платформа — контекст</h2>
+    </div>
+    <ol class="flow to">
+      <li><span>Проект</span></li>
+      <li><span>Добавление позиций</span></li>
+      <li><span>Сохранение</span></li>
+      <li><span>Доставка и сборка</span></li>
+      <li><span>КП</span></li>
+      <li><span>Запрос расчёта</span></li>
+    </ol>
+    <ul class="outs">
+      <li><b>Сценарий менеджера целиком</b><span>Показываю только передачу заявки: что менеджер получает и как клиент видит статус</span></li>
+      <li><b>Свои позиции вне каталога</b><span>Продукт продаёт только каталог фабрики, см. Р3</span></li>
+      <li><b>Бонусная программа</b><span>Механику не поняли, в MVP скрыта</span></li>
+      <li><b>Интеграции с CRM и 1С</b><span>После подтверждения ценности</span></li>
+      <li><b>AI-подбор, маркетплейс</b><span>Отдельные гипотезы</span></li>
+    </ul>
+    <p class="muted">Нестандарт считается вручную, поэтому интерфейс показывает предварительную цену, а подтверждает менеджер. Пилот: Киров, 74 ходовые модели.</p>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps ask draft-only">разрешение</span></div><p>Фрагмент доски Miro: что вынесли из MVP и почему</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note todo"><div class="note-k">Доделать</div>Посмотреть сценарий менеджера в рабочем сервисе, когда будет доступ.</div>
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Граница пилота — отчёт 19.08. Сокращение MVP в июне — ретроспектива Miro. Шаги менеджера — план Sprint 1.</dd><dt>Почему так</dt><dd>PRD 5.1: один главный сценарий, соседний — только если без него непонятен главный. Поэтому менеджер появляется в точке передачи заявки, а не отдельным флоу.</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 08 Решения ═══ -->
+<section class="row sec" id="decisions">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>08</b><span>Решения</span><span class="phase">· Проектируем</span></div>
+      <h2>Четыре решения, на которых держится сценарий</h2>
+    </div>
+
+    <div class="dec">
+      <div class="q"><span class="label">Р1</span><h3>Как добавить в проект двадцать позиций?</h3></div>
+      <div class="opts">
+        <div class="opt"><span class="l">A</span><span>Возврат в проект после каждого товара</span><span class="t test">так в MVP 1</span></div>
+        <div class="opt pick"><span class="l">B</span><span>«Добавить и продолжить» со счётчиком позиций в шапке</span><span class="t">предложение</span></div>
+        <div class="opt"><span class="l">C</span><span>Мультивыбор и массовое добавление</span><span class="t test">проверить в тесте</span></div>
+      </div>
+      <p class="why"><b>Гипотеза.</b> <span class="xyz" data-k="X">Если оставить клиента в каталоге после добавления товара и показать счётчик позиций</span>, <span class="xyz" data-k="Y">то сократим время сборки проекта</span>, <span class="xyz" data-k="Z">потому что пропадут возвраты между каталогом и проектом</span>.</p>
+    </div>
+
+    <div class="dec">
+      <div class="q"><span class="label">Р2</span><h3>Как не терять введённое?</h3></div>
+      <div class="opts">
+        <div class="opt"><span class="l">A</span><span>Предупреждение при уходе со страницы</span><span class="t test">запасной</span></div>
+        <div class="opt pick"><span class="l">B</span><span>Автосохранение и статус «Сохранено · 14:32»</span><span class="t">предложение</span></div>
+      </div>
+      <p class="why"><b>Гипотеза.</b> <span class="xyz" data-k="X">Если автоматически сохранять черновик и показывать статус сохранения</span>, <span class="xyz" data-k="Y">то снизим долю брошенных проектов</span>, <span class="xyz" data-k="Z">потому что введённые данные перестанут пропадать</span>.</p>
+    </div>
+
+    <div class="dec">
+      <div class="q"><span class="label">Р3</span><h3>Пускать ли в проект чужие товары?</h3></div>
+      <div class="opts">
+        <div class="opt pick"><span class="l">A</span><span>Нет: в проекте только каталог фабрики</span><span class="t">решение</span></div>
+        <div class="opt"><span class="l">B</span><span>Да, наравне с товарами фабрики</span><span class="t test">просили участники</span></div>
+        <div class="opt"><span class="l">C</span><span>Своя позиция в КП, но не в расчёте фабрики</span><span class="t test">отложено</span></div>
+      </div>
+      <p class="why"><b>Почему A.</b> Участники теста просили добавлять свои позиции, и гипотеза «закрытого каталога хватит» частично опровергнута (Г-46). Но продукт продаёт мебель одной фабрики, а за чужие товары она не отвечает. Это ограничение бизнеса: сохраняем его и следим, сколько клиентов из-за него уходят в Excel.</p>
+    </div>
+
+    <div class="dec">
+      <div class="q"><span class="label">Р4</span><h3>Что происходит после отправки?</h3></div>
+      <div class="head">
+        <div class="label">Клиент видит</div>
+        <div class="statuses" aria-label="Статусы заявки для клиента">
+          <span class="st">Черновик</span><span class="st">Отправлен</span><span class="st">В работе у менеджера</span><span class="st on">Расчёт готов</span>
+        </div>
+        <div class="label">Менеджер делает</div>
+        <ol class="flow">
+          <li><span>Очередь проектов</span></li>
+          <li><span>Открыл состав и материалы</span></li>
+          <li><span>Принял в работу</span></li>
+          <li><span>Расчёт</span></li>
+          <li><span>Отправил клиенту</span></li>
+        </ol>
+      </div>
+      <p class="why"><b>Почему.</b> Сроки — боль номер один, а молчание при срыве бьёт по отношениям сильнее самого срыва. Команда ещё в мае записала гипотезу «прозрачные статусы снижают тревожность» (Г-70), но не проверила её.</p>
+      <p class="why"><b>Гипотеза.</b> <span class="xyz" data-k="X">Если до отправки показать, кто получит заявку и когда ответят, а после — её статус</span>, <span class="xyz" data-k="Y">то сократим число вопросов менеджеру «что с заявкой»</span>, <span class="xyz" data-k="Z">потому что клиент будет видеть, на каком этапе расчёт</span>.</p>
+    </div>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">снять</span></div><p>Фото скетчей вариантов из блокнота или черновые макеты A/B/C. Это твой лайфхак, в материалах школы его нет, но он показывает, что варианты правда сравнивались</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note have"><div class="note-k">Есть</div>Каждое решение — гипотеза XYZ, которую проверяет своя задача теста (раздел 10).</div>
+    <div class="note ask"><div class="note-k">Уточнить</div>В Р1, Р2 и Р4 выбор — предложение Claude: решаешь ты, подтверждает тест. Р3 решён: только каталог фабрики (со слов Никиты, 19.10).</div>
+    <div class="note ask"><div class="note-k">Уточнить</div>Для Р4 нужен срок ответа, который фабрика готова обещать. Вопрос — в форме для Артура.</div>
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Варианты — итоги кастдева и вопросы из стратегии кейса. Р3 — решение со слов Никиты; в базе знаний 16.10 «позиции вне каталога» ещё открытый вопрос. Р4 — гипотеза Г-70 из реестра команды; шаги менеджера — план Sprint 1, реализация не подтверждена.</dd><dt>Почему так</dt><dd>PRD 6.4: у каждого решения есть причина и объяснено, почему отказались от альтернатив.</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 09 Интерфейс ═══ -->
+<section class="row sec" id="ui">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>09</b><span>Интерфейс</span><span class="phase">· Проектируем</span></div>
+      <h2>Главный объект — проект, а не корзина</h2>
+    </div>
+    <ol class="flow to">
+      <li><span>Создать проект</span></li>
+      <li><span>Добавить и продолжить</span></li>
+      <li><span>Позиции, количество, комментарии</span></li>
+      <li><span>Доставка и сборка</span></li>
+      <li><span>Сформировать КП</span></li>
+      <li><span>Запросить расчёт</span></li>
+      <li><span>Статус</span></li>
+    </ol>
+    <div class="screens">
+      <div class="scr big play-ph"><span class="play"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0v14l12-7z" fill="currentColor"/></svg></span><b>Видео прототипа: от создания проекта до КП</b><span>30–60 секунд, крупно</span></div>
+      <div class="scr"><b>Проект: состав и итог</b><span>Позиции, количество, доставка, сборка</span></div>
+      <div class="scr"><b>Каталог без возвратов</b><span>«Добавить и продолжить», счётчик проекта</span></div>
+      <div class="scr"><b>Состояния сохранения</b><span>Сохранено · сохраняю · ошибка и повтор</span></div>
+      <div class="scr"><b>Запрос расчёта</b><span>Кто получит, когда ответят, статус</span></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Figma Chiedo Cover, страница MVP 2.0.</dd><dt>Почему так</dt><dd>S15: видео прототипа и крупные скрины, которые открываются на весь экран.</dd></dl></div>
+    <div class="note todo"><div class="note-k">Доделать</div>Экраны из Figma, экспорт в 2x. На главном скрине выноски Р1 и Р2. Хотя бы один насыщенный десктоп-экран со всеми состояниями.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>S15: не придумывать интерфейс с нуля. Для таблиц и итогов смотреть привычные B2B-паттерны. Один стиль иконок, текст не мельче 14 px.</div>
+  </aside>
+</section>
+
+<!-- ═══ 10 Проверка ═══ -->
+<section class="row sec" id="test">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>10</b><span>Проверка</span><span class="phase">· Проверяем</span></div>
+      <h2>Пять задач и один критерий успеха</h2>
+    </div>
+    <div class="tags"><span><span class="fill">5</span> дизайнеров и комплектаторов</span><span>5 задач</span><span>запись экрана и голоса</span><span>1 сессия с менеджером</span></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th>Задача</th><th>Ожидаем</th><th>Проверяет</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>Заполнить проект, уйти, вернуться</td><td>Данные на месте</td><td class="ref">Р2</td></tr>
+          <tr><td class="n">2</td><td>Добавить три товара</td><td>Без возвратов в каталог</td><td class="ref">Р1</td></tr>
+          <tr><td class="n">3</td><td>Добавить доставку и сборку</td><td>Они в итоге КП</td><td class="ref">H1</td></tr>
+          <tr><td class="n">4</td><td>Сформировать КП и запросить расчёт</td><td>Находит обе кнопки сразу</td><td class="ref">H1, Р4</td></tr>
+          <tr><td class="n">5</td><td>Менеджер открывает заявку</td><td>Можно считать без уточнений</td><td class="ref">Р4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="crit">
+      <div class="label">Критерий успеха</div>
+      <p>Клиент проходит путь от создания проекта до готового КП без подсказок, без потери данных и без ухода в Excel.</p>
+    </div>
+    <p class="muted small">Тест качественный: показывает, где спотыкаются, но не доказывает рост конверсии.</p>
+    <div class="proofs">
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">снять</span></div><p>Кадр записи теста, лицо и имя скрыть</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">сделать</span></div><p>Таблица результатов «участник × задача»: прошёл или нет</p></div>
+      <div class="proof"><div class="ph"><span class="label">Доказательство</span><span class="ps todo draft-only">если будет</span></div><p>Тепловая карта из Метрики после слепого теста (лайфхак 4). В S15 такие тесты ценят, только если они настоящие</p></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Задачи — итоги кастдева, раздел «Как проверить следующую версию».</dd><dt>Почему так</dt><dd>PRD 6.6: назвать риск, метод и критерий успеха. S15: написать, кто участники и почему именно они.</dd></dl></div>
+    <div class="note todo"><div class="note-k">Доделать</div>Провести тест на 5 участниках.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>Интервью с менеджером: какие поля нужны для расчёта и что чаще всего уточняют.</div>
+    <div class="note todo"><div class="note-k">Доделать</div>S15: в кейсе написать, кто участники теста и почему именно они.</div>
+  </aside>
+</section>
+
+<!-- ═══ 11 Итерация ═══ -->
+<section class="row sec" id="iteration">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>11</b><span>Итерация</span><span class="phase">· Проверяем</span></div>
+      <h2>Что изменили после теста</h2>
+    </div>
+    <div class="ba">
+      <div class="scr"><b>Было · прототип v1</b><span>Экран, где споткнулись участники</span></div>
+      <div class="scr"><b>Стало · прототип v2</b><span>Что изменили</span></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Находка теста</th><th>Что поменяли</th><th>Почему</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fill">находка</span></td><td><span class="fill">изменение</span></td><td><span class="fill">причина</span></td></tr>
+          <tr><td><span class="fill">находка</span></td><td><span class="fill">изменение</span></td><td><span class="fill">причина</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="note todo"><div class="note-k">Доделать</div>Заполнить после теста. Если ничего не поменяли, объяснить почему (P08).</div>
+  </aside>
+</section>
+
+<!-- ═══ 12 Результат ═══ -->
+<section class="row sec" id="result">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>12</b><span>Результат</span></div>
+      <h2>Что проверено, а что пока ожидание</h2>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Категория</th><th>Что можем сказать</th></tr></thead>
+        <tbody>
+          <tr><td>Измерено в продукте</td><td class="muted">Пока ничего: пилот не запущен</td></tr>
+          <tr><td>Наблюдали в проверке</td><td>MVP 1: 4 блокера на 3 сессиях. Новый сценарий: <span class="fill">результаты теста</span></td></tr>
+          <tr><td>Ожидаем</td><td>Клиент собирает полный проект без Excel, менеджер получает полные заявки</td></tr>
+          <tr><td>Измерим на пилоте</td><td>Доля проектов без менеджера, время до цены, заявки без уточнений, повторные проекты</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Контекст качества: независимый QA нашёл в MVP 1 17 дефектов во втором круге, расчёт сметы оказался точным. Это работа QA, не моя.</p>
+  </div>
+  <aside class="side">
+    <div class="note have"><div class="note-k">Есть</div>Публиковать можно — со слов Никиты 19.10. Имена респондентов всё равно скрываем (P12).</div>
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>17 дефектов — QA-отчёт 07.08. План пилота — отчёт 19.08.</dd><dt>Почему так</dt><dd>PRD 7.2: разделять измеренное, наблюдаемое, ожидаемое и запланированное.</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 13 Что дальше ═══ -->
+<section class="row sec" id="next">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>13</b><span>Что дальше</span></div>
+      <h2>Показать CEO разницу между сервисом и редизайном</h2>
+    </div>
+    <p>Следующий шаг — поставить рядом текущий экран сервиса и новый и показать CEO. Решение о внедрении редизайна в продукт бренда Dizio ещё не принято, это план, а не результат.</p>
+    <p class="muted">Когда сервис запустят на реальных заказах, главная метрика — повторный проект, а не регистрации.</p>
+  </div>
+  <aside class="side">
+    <div class="note base"><div class="note-k">Основание</div><dl><dt>Откуда</dt><dd>Созвон с Артуром 19.10: показать CEO «было / стало». Метрика повторного проекта — из отчёта встречи 19.08.</dd><dt>Почему так</dt><dd>PRD 6.8: один конкретный следующий шаг полезнее общего «продолжить улучшать».</dd></dl></div>
+  </aside>
+</section>
+
+<!-- ═══ 14 Выводы ═══ -->
+<section class="row sec" id="learned">
+  <div class="main">
+    <div class="head">
+      <div class="eyebrow"><b>14</b><span>Выводы</span></div>
+      <h2>Что я вынес из проекта</h2>
+    </div>
+    <p class="muted"><span class="fill">2–3 честных вывода: что получилось, что сделал бы иначе, чему научился в B2B и в работе с командой</span></p>
+    <p class="sources draft-only">Основа черновика: стратегия кейса CHIEDO v0.2.1, итоги кастдева MVP1, отчёт встречи 19.08, QA-отчёт 07.08, план Sprint 1, PRD портфолио v0.1.4, бенчмарки B01b и B02, кейс Валты (В. Хватков), разбор портфолио S15. Фазы в подписях разделов — по Double Diamond, как советуют в S15.</p>
+  </div>
+  <aside class="side">
+    <div class="note todo"><div class="note-k">Доделать</div>S15: блок «что я вынес» в разборе отметили как плюс. Заполнить на упаковке.</div>
+  </aside>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var KEY = 'chiedo-draft-notes';
+  var btn = document.getElementById('notes-toggle');
+  var on = true;
+  try { if (localStorage.getItem(KEY) === '0') on = false; } catch (e) {}
+  function apply() {
+    document.body.classList.toggle('clean', !on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  apply();
+  btn.addEventListener('click', function () {
+    on = !on;
+    apply();
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+  });
+
+  function plural(n, forms) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return forms[2];
+    if (b > 1 && b < 5) return forms[1];
+    if (b === 1) return forms[0];
+    return forms[2];
+  }
+
+  ['todo', 'ask', 'have', 'base'].forEach(function (t) {
+    var n = document.querySelectorAll('.note.' + t).length;
+    document.querySelectorAll('[data-count="' + t + '"]').forEach(function (el) { el.textContent = n; });
+  });
+  var proofs = document.querySelectorAll('.proof').length;
+  document.querySelectorAll('[data-count="proof"]').forEach(function (el) { el.textContent = proofs; });
+  var gaps = document.querySelectorAll('.note.todo, .note.ask').length;
+  document.getElementById('gap-total').textContent = gaps;
+  document.getElementById('gap-total-2').textContent = gaps;
+  document.getElementById('gap-word').textContent = plural(gaps, ['пробел', 'пробела', 'пробелов']);
+
+  var end = new Date(2026, 10, 30, 23, 59);
+  var days = Math.max(0, Math.ceil((end - new Date()) / 86400000));
+  document.getElementById('days-left').textContent = days;
+  document.getElementById('days-word').textContent = plural(days, ['день', 'дня', 'дней']) + ' до конца ноября';
+
+  var today = new Date(); today.setHours(12, 0, 0, 0);
+  document.querySelectorAll('#plan li').forEach(function (li) {
+    var s = new Date(li.dataset.start + 'T00:00:00'), e = new Date(li.dataset.end + 'T23:59:59');
+    if (today >= s && today <= e) li.classList.add('now');
+  });
+  if (!document.querySelector('#plan li.now') && today < new Date('2026-10-19T00:00:00')) {
+    document.querySelector('#plan li').classList.add('now');
+  }
+
+  var scores = [1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0];
+  var grid = document.getElementById('pgrid');
+  scores.forEach(function (v, i) {
+    var col = document.createElement('div'); col.className = 'pc';
+    var cells = document.createElement('div'); cells.className = 'cells';
+    for (var k = 0; k < 3; k++) { var c = document.createElement('i'); if (k < v) c.className = 'on'; cells.appendChild(c); }
+    var lab = document.createElement('span'); lab.textContent = String(i + 1).padStart(2, '0');
+    col.appendChild(cells); col.appendChild(lab); grid.appendChild(col);
+  });
+})();
+</script>
