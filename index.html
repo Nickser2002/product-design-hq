@@ -1,0 +1,1570 @@
+<title>Product Design HQ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --border: #e4e4e7;
+  --ring: #18181b;
+  --destructive: #ef4444;
+  --destructive-soft: #fef2f2;
+  --success: #22c55e;
+  --success-soft: #f0fdf4;
+  --warning: #f59e0b;
+  --warning-soft: #fffbeb;
+  --info: #3b82f6;
+  --info-soft: #eff6ff;
+  --radius: 0.5rem;
+  --accent-violet: #8b5cf6;
+  --accent-violet-soft: #f5f3ff;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #09090b; --foreground: #fafafa; --card: #111113; --card-foreground: #fafafa;
+    --primary: #fafafa; --primary-foreground: #18181b; --secondary: #1e1e21; --secondary-foreground: #fafafa;
+    --muted: #1e1e21; --muted-foreground: #a1a1aa; --accent: #1e1e21; --accent-foreground: #fafafa;
+    --border: #27272a; --ring: #d4d4d8; --destructive: #dc2626; --destructive-soft: #1c0a0a;
+    --success: #16a34a; --success-soft: #071a0e; --warning: #d97706; --warning-soft: #1a1004;
+    --info: #2563eb; --info-soft: #0a1628; --accent-violet: #a78bfa; --accent-violet-soft: #15102a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --background: #09090b; --foreground: #fafafa; --card: #111113; --card-foreground: #fafafa;
+  --primary: #fafafa; --primary-foreground: #18181b; --secondary: #1e1e21; --secondary-foreground: #fafafa;
+  --muted: #1e1e21; --muted-foreground: #a1a1aa; --accent: #1e1e21; --accent-foreground: #fafafa;
+  --border: #27272a; --ring: #d4d4d8; --destructive: #dc2626; --destructive-soft: #1c0a0a;
+  --success: #16a34a; --success-soft: #071a0e; --warning: #d97706; --warning-soft: #1a1004;
+  --info: #2563eb; --info-soft: #0a1628; --accent-violet: #a78bfa; --accent-violet-soft: #15102a;
+  color-scheme: dark;
+}
+
+body { background: var(--background); color: var(--foreground); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+
+.container { max-width: 1100px; margin: 0 auto; padding-inline: 16px; }
+
+/* Icons */
+.ico { width: 20px; height: 20px; flex-shrink: 0; display: inline-flex; }
+.ico svg { width: 100%; height: 100%; }
+.ico-lg { width: 24px; height: 24px; }
+.ico-sm { width: 16px; height: 16px; }
+
+/* Header */
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+  background: var(--background); border-bottom: 1px solid var(--border); padding: 12px 0;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.site-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.site-title .logo-mark {
+  width: 28px; height: 28px; border-radius: 6px; background: var(--foreground);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.site-title .logo-mark svg { color: var(--background); width: 16px; height: 16px; }
+.site-title span { color: var(--muted-foreground); font-weight: 400; font-size: 13px; }
+
+/* Tabs */
+.tabs-nav {
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--border);
+}
+.tabs-nav::-webkit-scrollbar { display: none; }
+.tab-btn {
+  background: none; border: none; color: var(--muted-foreground); font: inherit;
+  font-size: 13px; font-weight: 500; padding: 10px 14px; cursor: pointer;
+  white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s; display: flex; align-items: center; gap: 6px;
+}
+.tab-btn:hover { color: var(--foreground); }
+.tab-btn.active { color: var(--foreground); border-bottom-color: var(--foreground); }
+.tab-btn svg { width: 15px; height: 15px; opacity: 0.6; }
+.tab-btn.active svg { opacity: 1; }
+
+.tab-panel { display: none; padding-block: 24px; }
+.tab-panel.active { display: block; }
+
+/* Typography */
+h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin: 0; }
+h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; margin: 0 0 16px; display: flex; align-items: center; gap: 6px; }
+h2 > svg { width: 16px; height: 16px; color: var(--muted-foreground); flex-shrink: 0; }
+h2 .ico { color: var(--muted-foreground); }
+h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; margin: 0 0 8px; }
+p { margin: 0 0 12px; font-size: 14px; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.card-header { margin-bottom: 12px; }
+.card-title { font-size: 14px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px; }
+.card-description { font-size: 13px; color: var(--muted-foreground); margin: 4px 0 0; }
+
+/* Stat card with icon */
+.stat-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; display: flex; align-items: flex-start; gap: 14px;
+}
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.stat-icon svg { width: 22px; height: 22px; }
+.stat-icon.blue { background: var(--info-soft); color: var(--info); }
+.stat-icon.green { background: var(--success-soft); color: var(--success); }
+.stat-icon.violet { background: var(--accent-violet-soft); color: var(--accent-violet); }
+.stat-icon.amber { background: var(--warning-soft); color: var(--warning); }
+.stat-body { min-width: 0; }
+.stat-value { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat-label { font-size: 12px; color: var(--muted-foreground); margin-top: 4px; }
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 768px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+@media (min-width: 769px) and (max-width: 1024px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500;
+  padding: 2px 8px; border-radius: 9999px; line-height: 1.6; white-space: nowrap;
+}
+.badge-default { background: var(--secondary); color: var(--secondary-foreground); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-destructive { background: var(--destructive-soft); color: var(--destructive); }
+.badge-outline { background: transparent; border: 1px solid var(--border); color: var(--muted-foreground); }
+.badge-info { background: var(--info-soft); color: var(--info); }
+.badge-violet { background: var(--accent-violet-soft); color: var(--accent-violet); }
+
+/* Progress ring */
+.progress-ring { position: relative; display: inline-flex; }
+.progress-ring svg { transform: rotate(-90deg); }
+.progress-ring-label {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+}
+.progress-ring-value { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.progress-ring-text { font-size: 10px; color: var(--muted-foreground); margin-top: 2px; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { text-align: left; font-weight: 500; color: var(--muted-foreground); padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--muted); }
+
+a { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--muted-foreground); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px;
+  font-weight: 500; padding: 8px 14px; border-radius: calc(var(--radius) - 2px);
+  cursor: pointer; border: 1px solid transparent; transition: background 0.15s, color 0.15s; white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-outline { background: transparent; border-color: var(--border); color: var(--foreground); }
+.btn-outline:hover { background: var(--accent); }
+
+.separator { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* Progress bar */
+.progress-bar { height: 6px; background: var(--secondary); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; background: var(--foreground); }
+.progress-fill.green { background: var(--success); }
+.progress-fill.amber { background: var(--warning); }
+.progress-fill.red { background: var(--destructive); }
+
+/* Checklist */
+.checklist { list-style: none; padding: 0; margin: 0; }
+.checklist li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.checklist li:last-child { border-bottom: none; }
+.check-icon {
+  width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border);
+  flex-shrink: 0; margin-top: 0px; display: flex; align-items: center; justify-content: center;
+}
+.check-icon.done { background: var(--success); border-color: var(--success); color: #fff; }
+.check-icon.done svg { width: 12px; height: 12px; }
+
+/* Accordion */
+.accordion-item { border-bottom: 1px solid var(--border); }
+.accordion-trigger {
+  width: 100%; background: none; border: none; color: var(--foreground); font: inherit;
+  font-size: 14px; font-weight: 500; padding: 14px 0; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+}
+.accordion-trigger .acc-icon {
+  width: 32px; height: 32px; border-radius: 8px; background: var(--secondary);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.accordion-trigger .acc-icon svg { width: 16px; height: 16px; color: var(--muted-foreground); }
+.accordion-trigger .acc-label { flex: 1; }
+.accordion-trigger .acc-arrow { color: var(--muted-foreground); transition: transform 0.2s; font-size: 18px; }
+.accordion-trigger.open .acc-arrow { transform: rotate(180deg); }
+.accordion-content { display: none; padding: 0 0 14px 42px; font-size: 13px; color: var(--muted-foreground); line-height: 1.7; }
+.accordion-content.open { display: block; }
+
+/* Portfolio */
+.portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.portfolio-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.portfolio-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--secondary);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-weight: 600; font-size: 12px; color: var(--muted-foreground);
+}
+.portfolio-card .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.portfolio-card a { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; flex-shrink: 0; text-decoration: none; }
+.portfolio-card a:hover { color: var(--foreground); }
+
+/* Roadmap */
+.roadmap-step { display: flex; gap: 16px; padding: 0; }
+.roadmap-indicator { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.roadmap-dot {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--muted-foreground); background: var(--background); flex-shrink: 0;
+}
+.roadmap-dot.done { background: var(--success); border-color: var(--success); color: #fff; }
+.roadmap-dot.current { border-color: var(--foreground); color: var(--foreground); box-shadow: 0 0 0 4px color-mix(in srgb, var(--foreground) 12%, transparent); }
+.roadmap-dot svg { width: 16px; height: 16px; }
+.roadmap-line { width: 2px; flex: 1; background: var(--border); min-height: 20px; }
+.roadmap-line.done { background: var(--success); }
+.roadmap-body { flex: 1; min-width: 0; padding: 6px 0 24px; }
+.roadmap-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.roadmap-desc { font-size: 13px; color: var(--muted-foreground); }
+
+/* Criteria visual */
+.criteria-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; display: flex; gap: 14px; align-items: flex-start;
+}
+.criteria-num {
+  width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+}
+.criteria-body { flex: 1; min-width: 0; }
+.criteria-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+.criteria-desc { font-size: 12px; color: var(--muted-foreground); line-height: 1.5; }
+
+/* Video */
+.video-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: center; }
+.video-item:last-child { border-bottom: none; }
+.video-thumb {
+  width: 44px; height: 44px; background: var(--destructive-soft); border-radius: 10px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.video-thumb svg { width: 20px; height: 20px; color: var(--destructive); }
+.video-info { flex: 1; min-width: 0; }
+.video-title { font-size: 13px; font-weight: 500; }
+.video-meta { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Search */
+.search-input {
+  width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px); background: var(--background); color: var(--foreground);
+  font: inherit; font-size: 13px; outline: none;
+}
+.search-input:focus { border-color: var(--ring); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 15%, transparent); }
+.search-input::placeholder { color: var(--muted-foreground); }
+.search-wrap { position: relative; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted-foreground); pointer-events: none; }
+
+/* Alert */
+.alert { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; display: flex; gap: 12px; align-items: flex-start; }
+.alert-warning { border-color: var(--warning); background: var(--warning-soft); }
+.alert-icon { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.alert-icon.amber { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+.alert-icon svg { width: 18px; height: 18px; }
+.alert-text { flex: 1; min-width: 0; }
+.alert-title { font-weight: 600; margin-bottom: 2px; }
+
+/* Doc card */
+.doc-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; display: flex; gap: 12px; align-items: flex-start;
+}
+.doc-icon {
+  width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.doc-icon svg { width: 20px; height: 20px; }
+.doc-body { flex: 1; min-width: 0; }
+.doc-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.doc-desc { font-size: 12px; color: var(--muted-foreground); }
+
+/* Benchmark card */
+.bench-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; position: relative; overflow: hidden;
+}
+.bench-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.bench-card.detailed::before { background: var(--success); }
+.bench-card.partial::before { background: var(--warning); }
+.bench-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+.bench-avatar {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--secondary);
+  display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--muted-foreground); flex-shrink: 0;
+}
+
+/* Grader */
+.grader-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.grader-criteria {
+  display: flex; align-items: center; gap: 12px; padding: 14px 0;
+  border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.grader-criteria:last-child { border-bottom: none; }
+.grader-criteria .gc-num {
+  width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0;
+  background: var(--secondary); color: var(--muted-foreground);
+}
+.grader-criteria .gc-text { flex: 1; min-width: 120px; }
+.grader-criteria .gc-name { font-size: 13px; font-weight: 500; }
+.grader-criteria .gc-hint { font-size: 11px; color: var(--muted-foreground); }
+.grader-criteria .gc-score { display: flex; gap: 4px; flex-shrink: 0; }
+.score-btn {
+  width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--background); color: var(--muted-foreground); font: inherit;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.score-btn:hover { border-color: var(--foreground); color: var(--foreground); }
+.score-btn.active-0 { background: var(--destructive); color: #fff; border-color: var(--destructive); }
+.score-btn.active-1 { background: var(--warning); color: #fff; border-color: var(--warning); }
+.score-btn.active-2 { background: var(--info); color: #fff; border-color: var(--info); }
+.score-btn.active-3 { background: var(--success); color: #fff; border-color: var(--success); }
+
+/* Grader results */
+.grader-results { display: none; margin-top: 24px; }
+.grader-results.visible { display: block; }
+.result-header {
+  display: flex; gap: 24px; align-items: center; flex-wrap: wrap;
+  padding: 24px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 16px;
+}
+.result-level {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 16px 24px; background: var(--secondary); border-radius: var(--radius); flex-shrink: 0;
+}
+.result-level-label { font-size: 11px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+.result-level-name { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.result-bars { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+.result-bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.result-bar-label { width: 32px; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.result-bar-track { flex: 1; height: 8px; background: var(--secondary); border-radius: 4px; overflow: hidden; }
+.result-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.result-bar-score { width: 16px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; flex-shrink: 0; }
+
+.rec-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start;
+}
+.rec-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.rec-text { font-size: 13px; flex: 1; min-width: 0; }
+.rec-text strong { font-weight: 600; }
+
+/* Ref card */
+.ref-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; gap: 12px; align-items: center;
+}
+.ref-icon {
+  width: 36px; height: 36px; border-radius: 8px; background: var(--secondary);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.ref-icon svg { width: 18px; height: 18px; color: var(--muted-foreground); }
+.ref-body { flex: 1; min-width: 0; }
+.ref-title { font-size: 13px; font-weight: 500; }
+.ref-desc { font-size: 12px; color: var(--muted-foreground); }
+
+/* Section */
+.section-gap { margin-bottom: 32px; }
+.section-gap:last-child { margin-bottom: 0; }
+
+/* Helpers */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 12px; }
+.kb-list { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.for-designer { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 12.5px; line-height: 1.6; color: var(--muted-foreground); }
+.for-designer b { color: var(--foreground); font-weight: 600; }
+.src-tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .02em; padding: 1px 6px; border-radius: 4px; background: var(--secondary); color: var(--secondary-foreground); margin-right: 4px; }
+.mini-check { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: mc; font-size: 13px; line-height: 1.6; }
+.mini-check li { counter-increment: mc; display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.mini-check li:last-child { border-bottom: none; }
+.mini-check li::before { content: counter(mc); flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--secondary); color: var(--muted-foreground); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.text-muted { color: var(--muted-foreground); }
+
+/* Radar chart */
+.radar-wrap { display: flex; justify-content: center; padding: 8px 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+</style>
+
+<!-- ============ SVG Icons ============ -->
+<svg style="display:none">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14.72a1 1 0 0 0 1.5.86l11.06-7.36a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="container">
+    <div class="header-inner">
+      <div class="site-title">
+        <div class="logo-mark"><svg><use href="#i-sparkle"/></svg></div>
+        Product Design HQ <span>Никита Цветков</span>
+      </div>
+      <span class="badge badge-outline">PRD v0.1.4</span>
+    </div>
+    <nav class="tabs-nav" role="tablist">
+      <button class="tab-btn active" data-tab="overview"><svg><use href="#i-home"/></svg>Обзор</button>
+      <button class="tab-btn" data-tab="standard"><svg><use href="#i-gauge"/></svg>Грейдер</button>
+      <button class="tab-btn" data-tab="knowledge"><svg><use href="#i-book"/></svg>База знаний</button>
+      <button class="tab-btn" data-tab="benchmarks"><svg><use href="#i-users"/></svg>Бенчмарки</button>
+      <button class="tab-btn" data-tab="cases"><svg><use href="#i-briefcase"/></svg>Мои кейсы</button>
+      <button class="tab-btn" data-tab="interview"><svg><use href="#i-message"/></svg>Интервью</button>
+      <button class="tab-btn" data-tab="lifehacks"><svg><use href="#i-zap"/></svg>Лайфхаки</button>
+      <button class="tab-btn" data-tab="roadmap"><svg><use href="#i-map"/></svg>Дорожная карта</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- ═══════════ ОБЗОР ═══════════ -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:12px">
+    <div>
+      <h1>Обзор</h1>
+      <p class="text-muted text-sm" style="margin:4px 0 0">Сборка 11 октября 2026</p>
+    </div>
+    <span class="badge badge-warning">Этап 1 из 7</span>
+  </div>
+
+  <div class="alert alert-warning section-gap">
+    <div class="alert-icon amber"><svg><use href="#i-zap"/></svg></div>
+    <div class="alert-text">
+      <div class="alert-title">Приоритет: не расшифрован персональный фидбек</div>
+      8-минутное голосовое сообщение от 8 сентября с персональным разбором портфолио. Самый ценный нерассмотренный материал.
+    </div>
+  </div>
+
+  <div class="grid-4 section-gap">
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg><use href="#i-archive"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value">162</div>
+        <div class="stat-label">Файлов в архиве</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon violet"><svg><use href="#i-link"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value">108</div>
+        <div class="stat-label">Внешних ссылок</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><svg><use href="#i-briefcase"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value">1<span class="text-muted">/2</span></div>
+        <div class="stat-label">Кейсов выбрано</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><svg><use href="#i-users"/></svg></div>
+      <div class="stat-body">
+        <div class="stat-value">51</div>
+        <div class="stat-label">Портфолио-бенчмарков</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress ring + stage bar -->
+  <div class="grid-2 section-gap">
+    <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+      <div class="progress-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--secondary)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--warning)" stroke-width="8"
+            stroke-dasharray="264" stroke-dashoffset="185" stroke-linecap="round"/>
+        </svg>
+        <div class="progress-ring-label">
+          <div class="progress-ring-value">30%</div>
+          <div class="progress-ring-text">этап 1</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:140px">
+        <h3 style="margin-bottom:12px">Прогресс по этапам</h3>
+        <div style="display:flex;gap:3px">
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--warning)"></div>
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--secondary)"></div>
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--secondary)"></div>
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--secondary)"></div>
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--secondary)"></div>
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--secondary)"></div>
+          <div style="flex:1;height:6px;border-radius:3px;background:var(--secondary)"></div>
+        </div>
+        <div class="text-xs text-muted mt-2">Уточнить позицию → Выбрать кейсы → Бриф → Основания → Дизайн → Упаковка → Рынок</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><svg style="width:16px;height:16px;color:var(--muted-foreground)"><use href="#i-mic"/></svg> Неразобранные материалы</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--destructive);flex-shrink:0"></div>
+          <span>8-мин. персональный фидбек (8 сен.)</span>
+          <span class="badge badge-destructive" style="margin-left:auto">Критический</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--warning);flex-shrink:0"></div>
+          <span>9 голосовых из чата школы</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--warning);flex-shrink:0"></div>
+          <span>Мини-лекция S13 о тестовых</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2 section-gap">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px"><svg style="width:16px;height:16px;color:var(--success)"><use href="#i-check"/></svg> Что сделано</div>
+      <ul class="checklist">
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>PRD v0.1.4 — рабочий стандарт с 12 критериями</span></li>
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Выбран первый кейс: CHIEDO Design (B2B)</span></li>
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Собраны и проиндексированы все материалы школы</span></li>
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Разобраны 7 бенчмарков</span></li>
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Разбор 3.5ч эфира о найме (S05)</span></li>
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Разбор вебинара «Почему не отвечают джунам» (внешний, курс для PM)</span></li>
+        <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Стратегия кейса CHIEDO — фокус на комплектации</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px"><svg style="width:16px;height:16px;color:var(--info)"><use href="#i-target"/></svg> Что дальше</div>
+      <ul class="checklist">
+        <li><span class="check-icon"></span><span>Расшифровать персональный фидбек</span></li>
+        <li><span class="check-icon"></span><span>Разобрать 9 голосовых</span></li>
+        <li><span class="check-icon"></span><span>Собрать макеты CHIEDO, определить личный вклад</span></li>
+        <li><span class="check-icon"></span><span>Выбрать границу сценария</span></li>
+        <li><span class="check-icon"></span><span>Выбрать второй проект для кейса</span></li>
+        <li><span class="check-icon"></span><span>Разобрать мини-лекцию S13</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ГРЕЙДЕР ═══════════ -->
+<div class="tab-panel" id="tab-standard">
+  <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:12px">
+    <div>
+      <h1>Грейдер портфолио</h1>
+      <p class="text-muted text-sm" style="margin:4px 0 0">Оцени кейс по 12 критериям P01–P12 — получи уровень, визуализацию и рекомендации</p>
+    </div>
+    <button class="btn btn-outline" onclick="resetGrader()">Сбросить</button>
+  </div>
+
+  <div class="grader-section section-gap" id="grader-form">
+    <div class="text-sm text-muted mb-4" style="display:flex;align-items:center;gap:8px">
+      <svg style="width:16px;height:16px"><use href="#i-gauge"/></svg>
+      Оцени каждый критерий от 0 до 3. Шкала: 0 — отсутствует, 1 — заявлено без основания, 2 — есть основание и логика, 3 — сильные данные или проверка в реальной среде.
+    </div>
+
+    <div class="grader-criteria" data-p="P01">
+      <div class="gc-num" style="background:var(--info-soft);color:var(--info)">01</div>
+      <div class="gc-text"><div class="gc-name">Честный статус и авторство</div><div class="gc-hint">Тип проекта, даты, команда, личный вклад</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P02">
+      <div class="gc-num" style="background:var(--destructive-soft);color:var(--destructive)">02</div>
+      <div class="gc-text"><div class="gc-name">Конкретная значимая проблема</div><div class="gc-hint">Наблюдения, исследования, аналитика</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P03">
+      <div class="gc-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">03</div>
+      <div class="gc-text"><div class="gc-name">Понятный контекст и границы</div><div class="gc-hint">Пользователи, бизнес-интерес, ограничения</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P04">
+      <div class="gc-num" style="background:var(--warning-soft);color:var(--warning)">04</div>
+      <div class="gc-text"><div class="gc-name">Обоснование выбора</div><div class="gc-hint">Гипотезы, сравнение вариантов, отказ от альтернатив</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P05">
+      <div class="gc-num" style="background:var(--success-soft);color:var(--success)">05</div>
+      <div class="gc-text"><div class="gc-name">Цельный сценарий</div><div class="gc-hint">Вход, шаги, ветки, ошибки, завершение</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P06">
+      <div class="gc-num" style="background:var(--info-soft);color:var(--info)">06</div>
+      <div class="gc-text"><div class="gc-name">Сильная реализация UI</div><div class="gc-hint">Иерархия, типографика, состояния, согласованность</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P07">
+      <div class="gc-num" style="background:var(--destructive-soft);color:var(--destructive)">07</div>
+      <div class="gc-text"><div class="gc-name">Подходящая проверка</div><div class="gc-hint">Метод, участники, задачи, ограничения</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P08">
+      <div class="gc-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">08</div>
+      <div class="gc-text"><div class="gc-name">Видимая итерация</div><div class="gc-hint">Как проверка изменила решение</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P09">
+      <div class="gc-num" style="background:var(--warning-soft);color:var(--warning)">09</div>
+      <div class="gc-text"><div class="gc-name">Корректная оценка результата</div><div class="gc-hint">Наблюдаемый результат vs прогноз vs план измерения</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P10">
+      <div class="gc-num" style="background:var(--success-soft);color:var(--success)">10</div>
+      <div class="gc-text"><div class="gc-name">Соразмерный объём</div><div class="gc-hint">Приоритеты, компромиссы, исключения</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P11">
+      <div class="gc-num" style="background:var(--info-soft);color:var(--info)">11</div>
+      <div class="gc-text"><div class="gc-name">Читаемость и возможность защиты</div><div class="gc-hint">Суть видна при скролле, автор объясняет решения</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+    <div class="grader-criteria" data-p="P12">
+      <div class="gc-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">12</div>
+      <div class="gc-text"><div class="gc-name">Безопасная публикация</div><div class="gc-hint">Разрешения, обезличенные данные, нет закрытых ссылок</div></div>
+      <div class="gc-score"><button class="score-btn" data-v="0">0</button><button class="score-btn" data-v="1">1</button><button class="score-btn" data-v="2">2</button><button class="score-btn" data-v="3">3</button></div>
+    </div>
+
+    <div style="margin-top:20px;text-align:center">
+      <button class="btn btn-primary" onclick="runGrader()" style="padding:10px 32px;font-size:14px">
+        <svg style="width:16px;height:16px"><use href="#i-sparkle"/></svg>
+        Оценить портфолио
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="grader-results" id="grader-results">
+    <div class="result-header">
+      <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;flex:1">
+        <div class="progress-ring" id="result-ring">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="46" fill="none" stroke="var(--secondary)" stroke-width="8"/>
+            <circle cx="55" cy="55" r="46" fill="none" stroke="var(--success)" stroke-width="8"
+              stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round" id="result-ring-fill"/>
+          </svg>
+          <div class="progress-ring-label">
+            <div class="progress-ring-value" id="result-score">0</div>
+            <div class="progress-ring-text">из 36</div>
+          </div>
+        </div>
+        <div class="result-level" id="result-level">
+          <div class="result-level-label">Уровень</div>
+          <div class="result-level-name" id="result-level-name">—</div>
+        </div>
+      </div>
+      <div class="result-bars" id="result-bars"></div>
+    </div>
+
+    <h2 class="mt-4"><svg><use href="#i-target"/></svg> Рекомендации</h2>
+    <div id="result-recs" style="display:flex;flex-direction:column;gap:8px"></div>
+
+    <div class="card mt-4" style="border-left:3px solid var(--accent-violet)">
+      <div class="card-title"><svg style="width:16px;height:16px;color:var(--accent-violet)"><use href="#i-award"/></svg> Что НЕ обязательно</div>
+      <p class="text-sm text-muted mt-2" style="margin-bottom:0">Персона, CJM, вайрфреймы, десятки экранов, таблица конкурентов, production A/B-тест, красивое название метода. Артефакт нужен только если помогает принять или объяснить решение.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ БАЗА ЗНАНИЙ ═══════════ -->
+<div class="tab-panel" id="tab-knowledge">
+  <div class="mb-4">
+    <h1>База знаний</h1>
+    <p class="text-muted text-sm" style="margin:4px 0 0">Материалы школы FormFactor, видеоуроки, документы и внешние источники</p>
+  </div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-play"/></svg> Видеоуроки</h2>
+    <div class="card">
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=EjOXPzrmmqY" target="_blank" rel="noopener">Видео S01</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=4V0j0rs4VCQ" target="_blank" rel="noopener">Видео S02</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=FB5WI_ejTfE" target="_blank" rel="noopener">Видео S03</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=XknSft8VUn8" target="_blank" rel="noopener">Видео S04</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=m64-PE-IGR0" target="_blank" rel="noopener">Видео S05 — Эфир о найме (3.5ч)</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-success">Подробно 03.10</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=2Kt7sFgezqU" target="_blank" rel="noopener">Видео S06</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=6Yqi2kNdOMw" target="_blank" rel="noopener">Видео S07</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb"><svg><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=vYjLW6-eBtc" target="_blank" rel="noopener">Видео S08</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-default">Тематически</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb" style="background:var(--warning-soft)"><svg style="color:var(--warning)"><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=PXPgJAbhv8A&t=1691s" target="_blank" rel="noopener">Видео S14 — Подкаст о выгорании</a></div>
+          <div class="video-meta">YouTube · FormFactor <span class="badge badge-warning">Разобрано начало</span></div>
+        </div>
+      </div>
+      <div class="video-item">
+        <div class="video-thumb" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-play"/></svg></div>
+        <div class="video-info">
+          <div class="video-title"><a href="https://www.youtube.com/watch?v=LLCpT80xa6k" target="_blank" rel="noopener">Видео S15 — Разбор портфолио подписчиков</a></div>
+          <div class="video-meta">YouTube · FormFactor · ведёт Матвей (Т-Банк, ранее Яндекс Маркет и МТС) · около 2 ч 40 мин <span class="badge badge-success">Расшифровка прочитана полностью</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap" id="s15">
+    <h2><svg><use href="#i-star"/></svg> S15: как должно выглядеть портфолио</h2>
+    <p class="text-sm text-muted">Выводы из разбора 11 портфолио. Пересказ, не цитаты. Спикер сам просит сверять его мнение с другими менторами, это не единственно верный стандарт.</p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--info)"><use href="#i-home"/></svg> Главная страница</div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>Сверху имя, роль, город или готовность к переезду, контакты и резюме в PDF для скачивания. HR забирает его в свою систему.</li>
+          <li>Опыт работы наверху, кейсы вложены в место работы: «компания → проекты». Иначе непонятно, реальный это проект или концепт.</li>
+          <li>3–4 кейса максимум: дальше двух обычно не смотрят.</li>
+          <li>2–3 строки позиционирования с честной сильной стороной, которая выделит среди одинаковых «проектирую пользовательский опыт».</li>
+          <li>Отдельный блок «мой дизайн-процесс» не нужен: процесс видно в кейсах.</li>
+          <li>Язык портфолио — язык компании: для российских компаний русский.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--accent-violet)"><use href="#i-briefcase"/></svg> Первый экран кейса</div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>Для кого делали, что делали, какая была проблема.</li>
+          <li>Сразу решение: крупный интерфейс и «было / стало» рядом.</li>
+          <li>Размер команды, твоя зона ответственности, сколько длился проект, чего добился.</li>
+          <li>Даты по-человечески: «август 2024», плюс длительность.</li>
+          <li>Только после этого — как к решению пришли.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--warning)"><use href="#i-file"/></svg> Подача</div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>На портфолио у лида 2–3 минуты. Меньше текста, короткие простые предложения, блоки как слайды.</li>
+          <li>Ключевые цифры тегами: «12 интервью · 5 инсайтов · 3 проблемы · 4 гипотезы».</li>
+          <li>Цепочка «действие → вывод → следующее действие» без провалов. Разложено по Double Diamond — вопросов почти нет.</li>
+          <li>Без пустых фраз про «тесное сотрудничество» и «ряд трудностей».</li>
+          <li>Блок «что я вынес из проекта» — плюс.</li>
+          <li>Кликабельный прототип или видео прототипа. Картинки крупные, в хорошем качестве, их можно приблизить.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--destructive)"><use href="#i-search"/></svg> Исследование и гипотезы</div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>Откуда известно о проблеме: исследование, жалобы, поддержка? Сильнее всего, когда её подтверждают три источника: количественные данные, отзывы, слова пользователей.</li>
+          <li>Кто респонденты, сколько их, почему именно они, какие сегменты.</li>
+          <li>Качественное исследование даёт инсайты и гипотезы, количественное их проверяет. По 5 интервью нельзя говорить о приоритетах.</li>
+          <li>Бенчмаркинг заканчивается таблицей функций и выводом, а не списком сервисов.</li>
+          <li>Хорошо читаются цитаты из интервью и формат «проблема — причина — факт».</li>
+          <li>Гипотезы пишутся после исследования. Целевые цифры нужно обосновать: «почему 10%, а не 5%?»</li>
+          <li>Для концепта метрики можно предполагать: «если бы мог замерить, смотрел бы на X».</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--success)"><use href="#i-sparkle"/></svg> Интерфейс</div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>Не придумывать интерфейс с нуля: брать привычные паттерны и референсы. Для сложного B2B смотреть открытые дашборды вроде Яндекс Метрики.</li>
+          <li>Один стиль иконок, ограниченный набор кеглей. 12 px на десктопе слишком мелко.</li>
+          <li>Ровный ритм отступов. Красный — только для ошибок и опасных действий.</li>
+        </ul>
+      </div>
+      <div class="card" style="border-left:3px solid var(--warning)">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--warning)"><use href="#i-zap"/></svg> Расхождения и пробелы</div>
+        <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7">
+          <li>Спикер советует собрать сайт на Framer. PRD считает Notion или Yonote достаточными для первой версии. Это мнение одного ментора, а не требование.</li>
+          <li>В эфире упоминается обновлённый под 2026 год чек-лист «ред-флаги в портфолио» от Артура. У нас его нет, можно запросить у карьерного эксперта школы.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap" id="hire-juniors">
+    <h2><svg><use href="#i-users"/></svg> Взгляд нанимающего руководителя: почему не отвечают джунам</h2>
+    <p class="text-sm text-muted"><span class="badge badge-outline" style="vertical-align:1px">Внешний источник · курс для PM</span> Вебинар закрытого курса для продакт-менеджеров. Спикер — Елена Шульга, COO и Product Owner OPENCITY (proptech и AI). Она сама нанимает людей в IT-команду и потом каждый день с ними работает. Ниже пересказ, не цитаты. Это мнение одного руководителя, а не стандарт FormFactor. Под каждой карточкой отмечено, где оно совпадает со школой.</p>
+
+    <div class="alert mb-4" style="border-color:var(--info);background:var(--info-soft)">
+      <div class="alert-icon" style="background:color-mix(in srgb, var(--info) 20%, transparent);color:var(--info)"><svg><use href="#i-target"/></svg></div>
+      <div class="alert-text"><div class="alert-title">Главная мысль</div>Нанимают не резюме, а человека, которому можно доверить реальную задачу. Резюме, отклик и интервью проверяют одно и то же: внимательность, честность и то, как ты думаешь.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--info)"><use href="#i-file"/></svg> Резюме — первое тестовое</div>
+        <ul class="kb-list">
+          <li>На резюме у тебя было время, поэтому опечатки, битые ссылки и небрежный текст читаются как сигнал о том, как ты будешь работать.</li>
+          <li>Резюме не обязано быть красивым. Оно обязано быть аккуратным, понятным и честным.</li>
+          <li>Заполнить базу: образование, опыт, проекты, задачи, инструменты, куда хочешь расти.</li>
+          <li>Фото спикер советует как личное предпочтение. Для IT, по её словам, это не всегда критично.</li>
+        </ul>
+        <div class="for-designer"><span class="src-tag">S15</span> Резюме в PDF лежит на главной портфолио, HR забирает его в свою систему. Перед каждым откликом проверить, что открываются и PDF, и ссылки на кейсы.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--accent-violet)"><use href="#i-target"/></svg> Одно резюме на все вакансии не работает</div>
+        <ul class="kb-list">
+          <li>Факты те же, меняется фокус: релевантное поднять выше, лишнее убрать. Несколько версий резюме — не обман.</li>
+          <li>Если меняешь профессию, связь прошлого опыта с новой ролью объясняешь ты сам. Работодатель не станет её додумывать.</li>
+          <li>Если в вакансии просят сопроводительное, писать под эту компанию, а не «прошу рассмотреть мою кандидатуру».</li>
+        </ul>
+        <div class="for-designer"><span class="src-tag">PRD</span> Группа «Рассказ о себе»: переход в продукт и польза прежнего опыта. <b>Предложение Claude:</b> в версии под продуктового дизайнера поднять выше проекты, где были пользователи, бизнес-задача и результат.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--success)"><use href="#i-briefcase"/></svg> Если коммерческого опыта нет</div>
+        <ul class="kb-list">
+          <li>Не оставлять пустое место и не ограничиваться названием курса или вуза.</li>
+          <li>Рассказать, что делал сам: какие инструменты, где ошибся, как нашёл решение, где посмотреть результат.</li>
+          <li>Небольшая законченная задача, которую можешь разобрать в деталях, сильнее большого проекта, сделанного по инструкции.</li>
+          <li>Если результат не опубликован: описание, скриншоты или короткое видео.</li>
+        </ul>
+        <div class="for-designer"><span class="src-tag">S15</span> Кликабельный прототип или видео прототипа. Это совпадает и с лайфхаками портала: Loom, скрины созвонов. CHIEDO — реальный проект, так что здесь важнее личный вклад. Блок пригодится, если второй кейс будет учебным.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--warning)"><use href="#i-search"/></svg> На интервью ценят путь, а не итог</div>
+        <ul class="kb-list">
+          <li>Самое интересное начинается со слов «сначала не получилось»: как понял, что не работает, какие были гипотезы, что проверил первым, как убедился, что стало лучше.</li>
+          <li>История «всё сразу получилось» даёт руководителю меньше информации.</li>
+          <li>Размер задачи не важен, смотрят на ход мысли.</li>
+          <li>Название компании в резюме не доказывает опыт. Доказывают задачи, которые ты решал, и ошибки, которые нашёл.</li>
+        </ul>
+        <div class="for-designer"><span class="src-tag">PRD</span> Группа «Приоритеты и ошибки»: что не сработало, как отреагировали, чему научились. В кейсе CHIEDO это раздел «Итерация».</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--info)"><use href="#i-sparkle"/></svg> Нейросети и накрученный опыт</div>
+        <ul class="kb-list">
+          <li>Нейросетью можно собрать черновик резюме или письма: наговорить голосом и попросить структурировать. Первый ответ не отправлять: проверить каждый факт и переписать своими словами.</li>
+          <li>Гладкий текст от AI держится до первого уточняющего вопроса. Настоящий опыт узнают по деталям: что раздражало, что пробовал, с кем спорил.</li>
+          <li>Накрутка опыта — уже вопрос доверия, а не уровня знаний.</li>
+          <li>«С этим не работал, но начал бы так» — нормальный и часто сильный ответ джуна.</li>
+        </ul>
+        <div class="for-designer"><span class="src-tag">PRD</span> «Не увеличивать стаж переименованием ролей» и критерий P01 «Честный статус и авторство». Сюда же наше решение не делать постановочные скрины исследований для CHIEDO.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--accent-violet)"><use href="#i-message"/></svg> Что проверяют на интервью</div>
+        <ul class="kb-list">
+          <li>Почему выбрал это направление и какие задачи тебе по-настоящему интересны.</li>
+          <li>Как рассуждаешь в незнакомой ситуации. Смотрят, что происходит после «не знаю»: ждёшь подсказки, выдумываешь или говоришь, что проверил бы первым и какой вопрос задал бы.</li>
+          <li>Подготовка: вакансия, продукт, сайт, соцсети и честный ответ себе «почему именно сюда». Это нужно и тебе, чтобы понять, подходит ли компания.</li>
+          <li>Совпадение по темпу. Отказ не всегда значит «плохой кандидат»: иногда не совпали руководитель или стадия продукта.</li>
+        </ul>
+        <div class="for-designer"><span class="src-tag">PRD</span> Группа «Вопросы работодателю»: задачи роли, команда, автономность, исследования. Подготовка к компании даёт материал для этих вопросов.</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-4">
+      <div class="alert alert-warning" style="margin:0">
+        <div class="alert-icon amber"><svg><use href="#i-zap"/></svg></div>
+        <div class="alert-text">
+          <div class="alert-title">Красные флаги, которые перевешивают сильное резюме</div>
+          <ul class="kb-list" style="margin-top:6px">
+            <li>Слова не сходятся с фактами, опыт накручен.</li>
+            <li>Во всех прошлых неудачах виноваты руководители, команда или продукт.</li>
+            <li>«Я джун, меня должны всему научить». Ждут, что придёшь не только с вопросом, но и со своей гипотезой.</li>
+            <li>Частая смена работы без честного объяснения.</li>
+            <li>Пренебрежение к работе и панибратство на встрече.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="alert" style="margin:0;border-color:var(--success);background:var(--success-soft)">
+        <div class="alert-icon" style="background:color-mix(in srgb, var(--success) 20%, transparent);color:var(--success)"><svg><use href="#i-check"/></svg></div>
+        <div class="alert-text">
+          <div class="alert-title">Кого спикер берёт без опыта</div>
+          <ul class="kb-list" style="margin-top:6px">
+            <li>Есть база и настоящий интерес к направлению.</li>
+            <li>Не боится брать реальную задачу.</li>
+            <li>Говорит «не знаю» и сразу начинает искать.</li>
+            <li>Задаёт вопросы и предлагает свои гипотезы.</li>
+            <li>С каждым разом берёт больше ответственности.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-4">
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--success)"><use href="#i-check"/></svg> Чек-лист перед откликом</div>
+        <ol class="mini-check">
+          <li>Перечитать резюме и сопроводительное, убрать опечатки</li>
+          <li>Открыть все ссылки: портфолио, PDF, каждый кейс</li>
+          <li>Поднять выше опыт, который нужен в этой вакансии</li>
+          <li>Если просят сопроводительное, написать его под эту компанию</li>
+          <li>Посмотреть продукт, сайт и соцсети компании</li>
+          <li>Ответить себе, почему именно сюда</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-title"><svg style="width:16px;height:16px;color:var(--muted-foreground)"><use href="#i-archive"/></svg> Что не переносим напрямую</div>
+        <ul class="kb-list">
+          <li>Курс для продакт-менеджеров: про портфолио и визуал в нём ничего нет. Здесь опираемся на S15 и PRD.</li>
+          <li>Примеры про стек, логи, backend и API. <b>Предложение Claude:</b> у дизайнера аналог — инструменты, исследования, прототипы и тесты.</li>
+          <li>Фото в резюме — личное мнение спикера. В материалах школы, которые у нас есть, про это ничего нет.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-file"/></svg> Документы школы</h2>
+    <div class="grid-2">
+      <div class="doc-card">
+        <div class="doc-icon" style="background:var(--success-soft);color:var(--success)"><svg><use href="#i-file"/></svg></div>
+        <div class="doc-body"><div class="doc-title">110 вопросов с собеседований</div><div class="doc-desc">PDF S12 · <span class="badge badge-success" style="vertical-align:1px">Извлечён</span></div></div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-icon" style="background:var(--success-soft);color:var(--success)"><svg><use href="#i-file"/></svg></div>
+        <div class="doc-body"><div class="doc-title">Чеклист выбора темы кейса</div><div class="doc-desc">PDF S03 · <span class="badge badge-success" style="vertical-align:1px">Извлечён</span></div></div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-icon" style="background:var(--destructive-soft);color:var(--destructive)"><svg><use href="#i-play"/></svg></div>
+        <div class="doc-body"><div class="doc-title">Мини-лекция о тестовых S13</div><div class="doc-desc">Видео · <span class="badge badge-destructive" style="vertical-align:1px">Не изучено</span></div></div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-icon" style="background:var(--info-soft);color:var(--info)"><svg><use href="#i-ext"/></svg></div>
+        <div class="doc-body"><div class="doc-title"><a href="https://docs.google.com/spreadsheets/d/1-Y1kZuRjm8GjorqXJf13TPJk2NATClzO4kF8P3s0SNY/edit?gid=0" target="_blank" rel="noopener">Программа курса FormFactor</a></div><div class="doc-desc">Google Sheets · <span class="badge badge-outline" style="vertical-align:1px">Справочно</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-folder"/></svg> Рабочие документы</h2>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="ref-card">
+        <div class="ref-icon" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-file"/></svg></div>
+        <div class="ref-body"><div class="ref-title">portfolio-prd.md</div><div class="ref-desc">Живой PRD — стандарт качества</div></div>
+        <span class="badge badge-success">Актуален</span>
+      </div>
+      <div class="ref-card">
+        <div class="ref-icon" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-file"/></svg></div>
+        <div class="ref-body"><div class="ref-title">sources-and-benchmarks.md</div><div class="ref-desc">Реестр источников с разбором</div></div>
+        <span class="badge badge-success">Актуален</span>
+      </div>
+      <div class="ref-card">
+        <div class="ref-icon" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-file"/></svg></div>
+        <div class="ref-body"><div class="ref-title">cheda-case-strategy.md</div><div class="ref-desc">Стратегия кейса CHIEDO</div></div>
+        <span class="badge badge-success">Актуален</span>
+      </div>
+      <div class="ref-card">
+        <div class="ref-icon" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-file"/></svg></div>
+        <div class="ref-body"><div class="ref-title">hiring-call-2026-10-03-notes.md</div><div class="ref-desc">Заметки созвона о найме</div></div>
+        <span class="badge badge-success">Актуален</span>
+      </div>
+      <div class="ref-card">
+        <div class="ref-icon" style="background:var(--success-soft)"><svg style="color:var(--success)"><use href="#i-file"/></svg></div>
+        <div class="ref-body"><div class="ref-title">chiedo-b2b-interface-references.md</div><div class="ref-desc">B2B-референсы для CHIEDO</div></div>
+        <span class="badge badge-success">Актуален</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ БЕНЧМАРКИ ═══════════ -->
+<div class="tab-panel" id="tab-benchmarks">
+  <div class="mb-4">
+    <h1>Бенчмарки</h1>
+    <p class="text-muted text-sm" style="margin:4px 0 0">Портфолио выпускников FormFactor и детально разобранные примеры</p>
+  </div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-star"/></svg> Детально разобранные</h2>
+    <div class="grid-2">
+      <div class="bench-card detailed">
+        <div class="bench-header"><div style="display:flex;align-items:center;gap:8px"><div class="bench-avatar">ИТ</div><div><div style="font-size:13px;font-weight:600">B01a · Игорь Таранов</div><div class="text-xs text-muted">Онбординг Т-Банка</div></div></div><span class="badge badge-success">Подробно</span></div>
+        <div class="text-xs mt-2"><strong>Берём:</strong> узкая задача, своя проверка, изменения после фидбека</div>
+        <div class="text-xs text-muted mt-2"><strong>Не копируем:</strong> число участников, называть тестовое запущенным продуктом</div>
+      </div>
+      <div class="bench-card detailed">
+        <div class="bench-header"><div style="display:flex;align-items:center;gap:8px"><div class="bench-avatar">ИТ</div><div><div style="font-size:13px;font-weight:600">B01b · Игорь Таранов</div><div class="text-xs text-muted">Учебный Мегамаркет</div></div></div><span class="badge badge-success">Подробно</span></div>
+        <div class="text-xs mt-2"><strong>Берём:</strong> сохранение ограничения, исследование + две проверки</div>
+        <div class="text-xs text-muted mt-2"><strong>Не копируем:</strong> выводы о конверсии из маленьких тестов</div>
+      </div>
+      <div class="bench-card detailed">
+        <div class="bench-header"><div style="display:flex;align-items:center;gap:8px"><div class="bench-avatar">НГ</div><div><div style="font-size:13px;font-weight:600">B02 · Наташа Гончарова</div><div class="text-xs text-muted">ПроДокторов</div></div></div><span class="badge badge-success">Подробно</span></div>
+        <div class="text-xs mt-2"><strong>Берём:</strong> связь исследования с гипотезами, опровергнутые идеи</div>
+        <div class="text-xs text-muted mt-2"><strong>Не копируем:</strong> прогнозы метрик как достижения</div>
+      </div>
+      <div class="bench-card detailed">
+        <div class="bench-header"><div style="display:flex;align-items:center;gap:8px"><div class="bench-avatar">MB</div><div><div style="font-size:13px;font-weight:600">B03 · Message Bubble</div><div class="text-xs text-muted">Компонент как продуктовая задача</div></div></div><span class="badge badge-success">Подробно</span></div>
+        <div class="text-xs mt-2"><strong>Берём:</strong> поведение, реализация, QA, обратная связь, упрощение</div>
+        <div class="text-xs text-muted mt-2"><strong>Не копируем:</strong> «быстрее» без замера</div>
+      </div>
+      <div class="bench-card detailed">
+        <div class="bench-header"><div style="display:flex;align-items:center;gap:8px"><div class="bench-avatar">ШФ</div><div><div style="font-size:13px;font-weight:600">B04 · Шамиль / Platform V</div><div class="text-xs text-muted">B2B-данные и сложность</div></div></div><span class="badge badge-success">Подробно</span></div>
+        <div class="text-xs mt-2"><strong>Берём:</strong> язык времени выполнения и ошибок, работа с данными</div>
+        <div class="text-xs text-muted mt-2"><strong>Не копируем:</strong> проценты без описания замера</div>
+      </div>
+      <div class="bench-card partial">
+        <div class="bench-header"><div style="display:flex;align-items:center;gap:8px"><div class="bench-avatar">АТ</div><div><div style="font-size:13px;font-weight:600">B05–B06 · Анна и Тимур</div><div class="text-xs text-muted">Тестовые задания</div></div></div><span class="badge badge-warning">Частично</span></div>
+        <div class="text-xs mt-2"><strong>Берём:</strong> структура решения, версия после фидбека (Тимур)</div>
+        <div class="text-xs text-muted mt-2"><strong>Не копируем:</strong> полный визуальный разбор ещё нужен</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="separator">
+
+  <div class="section-gap">
+    <div class="flex justify-between items-center mb-2" style="flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0"><svg><use href="#i-users"/></svg> Каталог портфолио <span class="text-muted" style="font-weight:400">(51)</span></h2>
+      <div class="search-wrap" style="max-width:240px;width:100%">
+        <svg><use href="#i-search"/></svg>
+        <input type="text" class="search-input" id="portfolio-search" placeholder="Поиск по имени...">
+      </div>
+    </div>
+    <p class="text-sm text-muted mb-2">Из каталога школы «Кейсы трудоустройства»</p>
+    <div class="portfolio-grid" id="portfolio-list">
+      <div class="portfolio-card"><div class="portfolio-avatar">АЧ</div><span class="name">Александр Чебаника</span><a href="https://achebanika.super.site/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">СК</div><span class="name">Саид Камолиддин</span><a href="https://saidkamol.framer.website/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ШФ</div><span class="name">Шамиль Фассахов</span><a href="https://fassoft.notion.site/25defde7976c8198846ce8a5c0225efe" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ВХ</div><span class="name">Виктор Хватков</span><a href="https://hvatkovvv.framer.website/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ТА</div><span class="name">Татьяна Антонцева</span><a href="https://www.notion.so/e0561c9375c5444da2f2b3a4b96516e9" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ВП</div><span class="name">Виктория Попова</span><a href="https://vikapops.super.site/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ЕО</div><span class="name">Елена Орехова</span><a href="https://s4-orekhova-elen.teamly.ru/space/83a9f180-b4d8-4dfd-880e-0db7be1418c0/article/1f000bed-aa3f-5e6e-a2be-35aa33e1655b" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">Ф</div><span class="name">Фаррух</span><a href="https://farrukhportfolio.super.site/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">КК</div><span class="name">Кирилл Кафес</span><a href="https://www.behance.net/kirillkafes" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ДМ</div><span class="name">Дмитрий Мельников</span><a href="https://readymag.website/u837160679/4339946/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">АЗ</div><span class="name">Анастасия Зарубина</span><a href="https://www.behance.net/anastasiazarubina" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ЕМ</div><span class="name">Екатерина Мазурова</span><a href="https://bitter-boat-4c4.notion.site/Junior-UX-UI-34c698f198cb43a085f82e6bcb224d99" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ИТ</div><span class="name">Игорь Таранов</span><a href="https://like-pullover-8ad.notion.site/15d79f39f88a4e34a7ff4d4f718b0865" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ТА</div><span class="name">Тимур Абдурахманов</span><a href="https://shysamurai.notion.site/18bfcf01d5e748d1bde5e08205eef51e" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">АЛ</div><span class="name">Артем Ленько</span><a href="https://artemlenko.super.site/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ЕН</div><span class="name">Евгения Никульникова</span><a href="https://nikulnikova.super.site/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">АФ</div><span class="name">Анастасия Филиппова</span><a href="https://filippova.super.site/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">АП</div><span class="name">Анна Петрова</span><a href="https://annaqefo.tilda.ws/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ДК</div><span class="name">Денис Куликов</span><a href="https://dprofile.ru/kulikovdsgn" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ЕБ</div><span class="name">Егор Балабанов</span><a href="https://egorbalabanov.tilda.ws/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">СФ</div><span class="name">Соня Федорова</span><a href="https://bento.me/sfed" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ДП</div><span class="name">Данила Петрушкин</span><a href="https://sun-syrup-020.notion.site/Petrushkin-Danila-1374814525bb80cda527f90359233b54" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ВП</div><span class="name">Вадим Попков</span><a href="https://www.behance.net/vadimpopkov74" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">МД</div><span class="name">Мария Долматова</span><a href="https://atom-decade-f9a.notion.site/268ddd108215805e9b0bd18cab0f822e#268ddd10821581bf8db2ec899ac067b9" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ВГ</div><span class="name">Валерия Гурко</span><a href="https://www.behance.net/belkalerkabe5e" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ПК</div><span class="name">Полина Кульневич</span><a href="https://speckle-field-62d.notion.site/20779830821f80d7bd64cc48f8d7474d" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ВП</div><span class="name">Вячеслав Полевой</span><a href="https://slava-design-art.webflow.io/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+      <div class="portfolio-card"><div class="portfolio-avatar">ПШ</div><span class="name">Полина Шишелина</span><a href="https://www.figma.com/design/3mskZebqiqFkRLOGCB8ZOL/" target="_blank" rel="noopener"><svg style="width:14px;height:14px"><use href="#i-ext"/></svg></a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ МОИ КЕЙСЫ ═══════════ -->
+<div class="tab-panel" id="tab-cases">
+  <div class="mb-4"><h1>Мои кейсы</h1><p class="text-muted text-sm" style="margin:4px 0 0">Два кейса с разными сильными сторонами</p></div>
+
+  <div class="section-gap">
+    <div class="card" style="border-left: 3px solid var(--info);">
+      <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:8px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:44px;height:44px;border-radius:10px;background:var(--info-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg style="width:22px;height:22px;color:var(--info)"><use href="#i-briefcase"/></svg></div>
+          <div><h2 style="margin:0">CHIEDO Design</h2><p class="text-sm text-muted" style="margin:2px 0 0">B2B-платформа мебельной фабрики</p></div>
+        </div>
+        <span class="badge badge-warning">В работе</span>
+      </div>
+
+      <hr class="separator">
+
+      <!-- Score visual -->
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:180px">
+          <div class="progress-ring">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="33" fill="none" stroke="var(--secondary)" stroke-width="6"/>
+              <circle cx="40" cy="40" r="33" fill="none" stroke="var(--destructive)" stroke-width="6"
+                stroke-dasharray="207" stroke-dashoffset="172" stroke-linecap="round"/>
+            </svg>
+            <div class="progress-ring-label">
+              <div class="progress-ring-value" style="font-size:16px">4</div>
+              <div class="progress-ring-text">из 36</div>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Готовность кейса</div>
+            <div style="font-size:20px;font-weight:800;color:var(--destructive)">11%</div>
+            <div class="text-xs text-muted">Начальная стадия</div>
+          </div>
+        </div>
+        <div style="flex:2;min-width:200px;display:flex;flex-direction:column;gap:4px;font-size:12px">
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:28px;font-weight:600;color:var(--muted-foreground)">P01</span><div style="flex:1;height:6px;background:var(--secondary);border-radius:3px;overflow:hidden"><div style="width:33%;height:100%;background:var(--warning);border-radius:3px"></div></div><span style="width:12px;text-align:right;font-weight:600">1</span></div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:28px;font-weight:600;color:var(--muted-foreground)">P02</span><div style="flex:1;height:6px;background:var(--secondary);border-radius:3px;overflow:hidden"><div style="width:33%;height:100%;background:var(--warning);border-radius:3px"></div></div><span style="width:12px;text-align:right;font-weight:600">1</span></div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:28px;font-weight:600;color:var(--muted-foreground)">P03</span><div style="flex:1;height:6px;background:var(--secondary);border-radius:3px;overflow:hidden"><div style="width:33%;height:100%;background:var(--warning);border-radius:3px"></div></div><span style="width:12px;text-align:right;font-weight:600">1</span></div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:28px;font-weight:600;color:var(--muted-foreground)">P04</span><div style="flex:1;height:6px;background:var(--secondary);border-radius:3px;overflow:hidden"><div style="width:0%;height:100%;background:var(--destructive);border-radius:3px"></div></div><span style="width:12px;text-align:right;font-weight:600">0</span></div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:28px;font-weight:600;color:var(--muted-foreground)">P05–09</span><div style="flex:1;height:6px;background:var(--secondary);border-radius:3px;overflow:hidden"><div style="width:0%;height:100%;background:var(--destructive);border-radius:3px"></div></div><span style="width:12px;text-align:right;font-weight:600">0</span></div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="width:28px;font-weight:600;color:var(--muted-foreground)">P10</span><div style="flex:1;height:6px;background:var(--secondary);border-radius:3px;overflow:hidden"><div style="width:33%;height:100%;background:var(--warning);border-radius:3px"></div></div><span style="width:12px;text-align:right;font-weight:600">1</span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3 style="display:flex;align-items:center;gap:6px"><svg style="width:14px;height:14px;color:var(--muted-foreground)"><use href="#i-check"/></svg> Статус</h3>
+          <ul class="checklist">
+            <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Проект выбран, стратегия написана</span></li>
+            <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>Фокус: комплектация и передача на расчёт</span></li>
+            <li><span class="check-icon done"><svg><use href="#i-check"/></svg></span><span>B2B-референсы собраны (8 шт.)</span></li>
+            <li><span class="check-icon"></span><span>Собрать макеты, определить вклад</span></li>
+            <li><span class="check-icon"></span><span>Выбрать границу сценария</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="display:flex;align-items:center;gap:6px"><svg style="width:14px;height:14px;color:var(--muted-foreground)"><use href="#i-target"/></svg> Решения</h3>
+          <div class="text-sm" style="line-height:1.8">
+            <p><strong>Роли:</strong> дизайнер, менеджер фабрики, ЛПР</p>
+            <p><strong>Метрики:</strong> успешность, время, ошибки, уточнения</p>
+            <p style="margin:0"><strong>Ограничение:</strong> MVP ≠ доказательство; команда ≠ личный вклад</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap">
+    <div class="card" style="border: 1px dashed var(--border);">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:44px;height:44px;border-radius:10px;background:var(--secondary);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg style="width:22px;height:22px;color:var(--muted-foreground)"><use href="#i-plus"/></svg></div>
+        <div><h3 style="margin:0">Второй кейс</h3><p class="text-sm text-muted" style="margin:2px 0 0">Должен добавлять другой сигнал, а не повторять первый.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-ext"/></svg> B2B-референсы</h2>
+    <div class="grid-3">
+      <div class="ref-card"><div class="ref-icon"><svg><use href="#i-ext"/></svg></div><div class="ref-body"><div class="ref-title"><a href="https://programa.com/features/product-libraries" target="_blank" rel="noopener">Programa</a></div><div class="ref-desc">Библиотека товаров</div></div></div>
+      <div class="ref-card"><div class="ref-icon"><svg><use href="#i-ext"/></svg></div><div class="ref-body"><div class="ref-title"><a href="https://www.materialbank.eu/home" target="_blank" rel="noopener">Material Bank</a></div><div class="ref-desc">Заказ образцов</div></div></div>
+      <div class="ref-card"><div class="ref-icon"><svg><use href="#i-ext"/></svg></div><div class="ref-body"><div class="ref-title"><a href="https://www.keithanlee.com/case-study/peeba-wholesale" target="_blank" rel="noopener">Peeba Wholesale</a></div><div class="ref-desc">Кейс дизайнера</div></div></div>
+      <div class="ref-card"><div class="ref-icon"><svg><use href="#i-ext"/></svg></div><div class="ref-body"><div class="ref-title"><a href="https://www.behance.net/gallery/227943121/E-commerce-B2B-Furniture-Platform-Redesign-UI-UX" target="_blank" rel="noopener">B2B Furniture</a></div><div class="ref-desc">Behance, Vlad Boiko</div></div></div>
+      <div class="ref-card"><div class="ref-icon"><svg><use href="#i-ext"/></svg></div><div class="ref-body"><div class="ref-title"><a href="https://www.behance.net/gallery/243855313/Select-B2B-Marketplace-UXUI-Redesign" target="_blank" rel="noopener">Select B2B</a></div><div class="ref-desc">Behance, Lena G.</div></div></div>
+      <div class="ref-card"><div class="ref-icon"><svg><use href="#i-ext"/></svg></div><div class="ref-body"><div class="ref-title"><a href="https://programa.com/features/interior-design-specification-software" target="_blank" rel="noopener">Programa Spec</a></div><div class="ref-desc">Спецификации</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ИНТЕРВЬЮ ═══════════ -->
+<div class="tab-panel" id="tab-interview">
+  <div class="mb-4"><h1>Подготовка к интервью</h1><p class="text-muted text-sm" style="margin:4px 0 0">110 вопросов из S12 + группы подготовки из PRD</p></div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-message"/></svg> Группы подготовки</h2>
+    <div class="card">
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-users"/></svg></div><div class="acc-label">Рассказ о себе</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Подготовить версии на 3, 5 и 7 минут. Переход в продукт и полезность прежнего опыта. Не увеличивать стаж переименованием ролей.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-briefcase"/></svg></div><div class="acc-label">Разбор кейса</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Задача, личный вклад, варианты, компромисс, проверка, результат и ограничения. Почему не выбран другой вариант.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-search"/></svg></div><div class="acc-label">Исследования</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Почему метод подходил; как выбирали участников; что данные позволяют утверждать, а что нет.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-gauge"/></svg></div><div class="acc-label">Метрики</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Связь со сценарием; что измеряли; что ожидали; побочные эффекты. «Больше времени» не всегда лучше.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-star"/></svg></div><div class="acc-label">UI и платформы</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Почему так устроены иерархия, состояния, компоненты, адаптация и тексты.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-users"/></svg></div><div class="acc-label">Команда</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Работа с разработкой и продуктом; разногласия; критерии решений; приёмка.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-zap"/></svg></div><div class="acc-label">Приоритеты и ошибки</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Что сократили; что не сработало; как отреагировали и чему научились.</div></div>
+      <div class="accordion-item"><button class="accordion-trigger" onclick="toggleAccordion(this)"><div class="acc-icon"><svg><use href="#i-message"/></svg></div><div class="acc-label">Вопросы работодателю</div><svg class="acc-arrow" style="width:16px;height:16px"><use href="#i-chevron"/></svg></button><div class="accordion-content">Задачи роли, состав команды, автономность, исследования, аналитика, ожидания.</div></div>
+    </div>
+    <div class="alert mt-4">
+      <div class="alert-icon" style="background:var(--info-soft);color:var(--info)"><svg><use href="#i-users"/></svg></div>
+      <div class="alert-text"><div class="alert-title">Глазами нанимающего руководителя</div>Что происходит после «не знаю», почему ценят путь через ошибки и какие красные флаги перевешивают сильное резюме. Внешний вебинар, разобран в Базе знаний. <a href="#hire-juniors" onclick="event.preventDefault();switchTab('knowledge');document.getElementById('hire-juniors').scrollIntoView({behavior:'smooth'})">Открыть разбор</a></div>
+    </div>
+  </div>
+
+  <div class="section-gap">
+    <h2><svg><use href="#i-file"/></svg> Тренировочный стандарт тестовых</h2>
+    <div class="card" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1;min-width:200px">
+        <ol style="margin:0;padding-left:20px;font-size:13px;line-height:2">
+          <li>Прочитать бриф</li><li>Уточнить цель и ограничения</li><li>Определить пользователя и сценарий</li><li>Отметить допущения</li><li>Сравнить варианты</li><li>Довести UI ключевого сценария</li><li>Объяснить проверку</li><li>Назвать незавершённое</li>
+        </ol>
+      </div>
+      <div class="alert" style="flex:1;min-width:200px;border-color:var(--border);margin:0">
+        <div class="alert-icon" style="background:var(--accent-violet-soft)"><svg style="color:var(--accent-violet)"><use href="#i-target"/></svg></div>
+        <div class="alert-text"><div class="alert-title">Пробная защита</div>Рассказать кейс другому дизайнеру до первых целевых интервью. Проверить: ограничения метода, отвергнутый вариант, личный вклад vs команда.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ЛАЙФХАКИ ═══════════ -->
+<div class="tab-panel" id="tab-lifehacks">
+  <div class="mb-4">
+    <h1>Лайфхаки</h1>
+    <p class="text-muted text-sm" style="margin:4px 0 0">Приёмы, которые усиливают продуктовый кейс — из практики школы и разборов портфолио</p>
+  </div>
+
+  <div class="alert section-gap" style="border-color:var(--accent-violet);background:var(--accent-violet-soft)">
+    <div class="alert-icon" style="background:color-mix(in srgb, var(--accent-violet) 20%, transparent);color:var(--accent-violet)"><svg style="width:18px;height:18px"><use href="#i-zap"/></svg></div>
+    <div class="alert-text">
+      <div class="alert-title">Принцип: социальное доказательство</div>
+      Большинство лайфхаков сводятся к одному — покажи, что ты реально делал. Не «расскажи», а «покажи артефакт». Скрин, фото, запись, карта — всё, что нельзя нарисовать задним числом.
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px" class="section-gap">
+
+    <!-- Hack 1 -->
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--info-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:15px;color:var(--info)">1</div>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin-bottom:6px">Скриншоть и записывай все созвоны</h3>
+        <p class="text-sm text-muted" style="margin:0;line-height:1.7">Проводишь каздев или интервью с респондентом — всегда делай запись и скрин экрана с участниками. Потом в кейсе прикладывай эти скрины. Это прямое социальное доказательство: ты реально общался с людьми, а не выдумал персону.</p>
+        <div class="mt-2" style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-info">Исследования</span>
+          <span class="badge badge-default">Социальное доказательство</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hack 2 -->
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--success-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:15px;color:var(--success)">2</div>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin-bottom:6px">Фотографируй рукописные заметки</h3>
+        <p class="text-sm text-muted" style="margin:0;line-height:1.7">Размышляешь в тетрадке, делаешь пометки на бумаге, скетчишь на салфетке — фоткай и добавляй в кейс. Живые фото блокнота — мощный сигнал: ты действительно сидел и думал руками, а не только в Figma. Это то, что нельзя сгенерировать нейросетью.</p>
+        <div class="mt-2" style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-success">Процесс</span>
+          <span class="badge badge-default">Социальное доказательство</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hack 3 -->
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-violet-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:15px;color:var(--accent-violet)">3</div>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin-bottom:6px">Запиши видеоразбор кейса в Loom</h3>
+        <p class="text-sm text-muted" style="margin:0;line-height:1.7">Открой Figma со структурой проекта, запусти Loom и за 5 минут расскажи: задача → гипотеза → барьеры → решение → результат. Ссылку на видео — на главный экран кейса, рядом с оффером. HR может пройти мимо, но дизайн-лид посмотрит. Это самый сильный сигнал того, что ты реально владеешь материалом.</p>
+        <div class="mt-2" style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-violet">Упаковка</span>
+          <span class="badge badge-warning">Дизайн-лид</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hack 4 -->
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start">
+      <div style="width:40px;height:40px;border-radius:10px;background:var(--warning-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:15px;color:var(--warning)">4</div>
+      <div style="flex:1;min-width:0">
+        <h3 style="margin-bottom:6px">Яндекс Толока + Яндекс Метрика = тепловая карта</h3>
+        <p class="text-sm text-muted" style="margin:0;line-height:1.7">Подключи Яндекс Метрику к прототипу или сервису. Зайди на Яндекс Толоку, дай задание 10–15 респондентам потыкать приложение вслепую. Собери с них тепловую карту в Метрике — скрины тепловой карты прямо в кейс. Это доказательство слепого тестирования с реальными людьми, и стоит копейки.</p>
+        <div class="mt-2" style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-destructive">Проверка</span>
+          <span class="badge badge-default">Метрики</span>
+          <span class="badge badge-info">Толока</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card section-gap" style="border-left:3px solid var(--muted-foreground)">
+    <div class="card-title"><svg style="width:14px;height:14px;color:var(--muted-foreground)"><use href="#i-plus"/></svg> Пополняется</div>
+    <p class="text-sm text-muted mt-2" style="margin-bottom:0">Список лайфхаков растёт по мере изучения материалов школы и разборов бенчмарков. Если есть новый приём — добавляем.</p>
+  </div>
+</div>
+
+<!-- ═══════════ ДОРОЖНАЯ КАРТА ═══════════ -->
+<div class="tab-panel" id="tab-roadmap">
+  <div class="mb-4"><h1>Дорожная карта</h1><p class="text-muted text-sm" style="margin:4px 0 0">7 этапов. Без календарных сроков — двигаемся через результаты.</p></div>
+
+  <div class="card">
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot current">0</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body">
+        <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:4px"><div class="roadmap-title">Уточнить исходную позицию</div><span class="badge badge-warning">~30%</span></div>
+        <div class="roadmap-desc">Список проектов, текущее портфолио, доступные ресурсы</div>
+        <div class="mt-2"><div class="progress-bar"><div class="progress-fill amber" style="width:30%"></div></div></div>
+      </div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">1</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Выбрать два кандидата</div><div class="roadmap-desc">Карточки проектов и сравнительная оценка</div></div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">2</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Зафиксировать бриф первого</div><div class="roadmap-desc">Проблема, статус, пользователь, ограничения, способ проверки</div></div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">3</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Собрать основания</div><div class="roadmap-desc">Журнал доказательств и первоначальные гипотезы</div></div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">4</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Спроектировать и проверить</div><div class="roadmap-desc">Сценарий, UI, прототип, подходящая проверка</div></div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">5</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Упаковать и защитить</div><div class="roadmap-desc">Кейс, оценка P01–P12, пробный рассказ, внешнее ревью</div></div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">6</div><div class="roadmap-line"></div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Второй кейс и портфолио</div><div class="roadmap-desc">Два готовых кейса, резюме, ссылки</div></div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-indicator"><div class="roadmap-dot">7</div></div>
+      <div class="roadmap-body"><div class="roadmap-title">Проверить на рынке</div><div class="roadmap-desc">Целевые роли, отклики, фактический фидбек</div></div>
+    </div>
+  </div>
+
+  <div class="card section-gap mt-4" style="border-left:3px solid var(--info)">
+    <div class="card-title"><svg style="width:16px;height:16px;color:var(--info)"><use href="#i-zap"/></svg> Ближайшее действие</div>
+    <p class="text-sm mt-2" style="margin-bottom:0">Для CHIEDO: собрать исходные макеты, определить личный вклад, выбрать границу сценария. Параллельно — инвентаризация проектов для второго кейса.</p>
+  </div>
+</div>
+
+</main>
+
+<script>
+// Tabs
+const tabs = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.tab-panel');
+function switchTab(id) {
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+  try { localStorage.setItem('pdhq-tab', id); } catch(e) {}
+}
+tabs.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+try { const s = localStorage.getItem('pdhq-tab'); if (s && document.getElementById('tab-' + s)) switchTab(s); } catch(e) {}
+if (location.hash) { const h = location.hash.slice(1); if (document.getElementById('tab-' + h)) switchTab(h); }
+
+// Search
+const si = document.getElementById('portfolio-search');
+if (si) si.addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.portfolio-card').forEach(c => { c.hidden = q && !c.querySelector('.name').textContent.toLowerCase().includes(q); });
+});
+
+// Accordion
+function toggleAccordion(t) {
+  const c = t.nextElementSibling; const o = t.classList.contains('open');
+  t.classList.toggle('open', !o); c.classList.toggle('open', !o);
+}
+
+// ═══ GRADER ═══
+const CRITERIA = [
+  { id:'P01', name:'Честный статус и авторство', tips: [
+    'Убедись, что тип проекта (рабочий/учебный/тестовое) обозначен явно',
+    'Перечисли команду и выдели свой вклад конкретно: «я сделал X, а Y делал Z»',
+    'Укажи даты и продолжительность работы'
+  ]},
+  { id:'P02', name:'Конкретная значимая проблема', tips: [
+    'Покажи источник проблемы: обращения, метрики, наблюдения — не только «мне неудобно»',
+    'Свяжи проблему с решением: почему именно это, а не что-то другое',
+    'Если проблема гипотетическая — скажи об этом честно'
+  ]},
+  { id:'P03', name:'Понятный контекст и границы', tips: [
+    'Опиши пользователей и их реальную задачу',
+    'Обозначь бизнес-интерес и ограничения',
+    'Скажи, что вне объёма и почему'
+  ]},
+  { id:'P04', name:'Обоснование выбора', tips: [
+    'Покажи, что были альтернативы, и объясни, почему выбрал этот вариант',
+    'Свяжи наблюдения с гипотезами',
+    'Если выбор интуитивный — назови это'
+  ]},
+  { id:'P05', name:'Цельный сценарий', tips: [
+    'Покажи весь путь: вход → шаги → ветки → ошибки → завершение',
+    'Это должен быть сценарий, а не коллекция экранов',
+    'Ветвления и крайние случаи показывают зрелость'
+  ]},
+  { id:'P06', name:'Сильная реализация UI', tips: [
+    'Проверь иерархию, типографику, реальные данные, состояния',
+    'Попробуй размытие: акценты должны быть видны',
+    'Согласованность компонентов и платформенные паттерны'
+  ]},
+  { id:'P07', name:'Подходящая проверка', tips: [
+    'Метод должен соответствовать риску: не юзабилити-тест для визуальной задачи',
+    'Укажи участников, задачи, ограничения метода',
+    'Результаты проверки — не «всем понравилось», а конкретные находки'
+  ]},
+  { id:'P08', name:'Видимая итерация', tips: [
+    'Покажи, что изменилось после проверки и почему',
+    'Если ничего не изменилось — объясни',
+    'До/после с пояснением сильнее, чем просто финальная версия'
+  ]},
+  { id:'P09', name:'Корректная оценка результата', tips: [
+    'Раздели: что наблюдали, что прогнозируете, что планируете измерить',
+    'Не выдавай прогноз за достижение',
+    'Отрицательный результат — тоже результат, если честно назван'
+  ]},
+  { id:'P10', name:'Соразмерный объём', tips: [
+    'Обозримая задача лучше масштабной незавершённой',
+    'Покажи приоритеты и компромиссы',
+    'Честно назови, что исключено и что незавершено'
+  ]},
+  { id:'P11', name:'Читаемость и возможность защиты', tips: [
+    'Суть должна быть видна при просмотре заголовков',
+    'Автор должен уметь объяснить любое решение',
+    'Структура: проблема → контекст → решение → проверка → итог'
+  ]},
+  { id:'P12', name:'Безопасная публикация', tips: [
+    'Есть разрешение на публикацию?',
+    'Данные обезличены, нет закрытых ссылок',
+    'Чужой вклад не присвоен'
+  ]}
+];
+
+const scores = {};
+document.querySelectorAll('.score-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const row = this.closest('.grader-criteria');
+    const p = row.dataset.p;
+    const v = parseInt(this.dataset.v);
+    scores[p] = v;
+    row.querySelectorAll('.score-btn').forEach(b => {
+      b.className = 'score-btn';
+    });
+    this.classList.add('active-' + v);
+  });
+});
+
+function runGrader() {
+  const filled = Object.keys(scores).length;
+  if (filled < 12) {
+    const missing = 12 - filled;
+    const unfilled = document.querySelectorAll('.grader-criteria');
+    unfilled.forEach(row => {
+      if (!scores[row.dataset.p]) {
+        row.style.outline = '2px solid var(--warning)';
+        row.style.outlineOffset = '4px';
+        row.style.borderRadius = '8px';
+        setTimeout(() => { row.style.outline = 'none'; }, 2000);
+      }
+    });
+    return;
+  }
+
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  const pct = Math.round((total / 36) * 100);
+
+  let level, levelColor;
+  if (total <= 8) { level = 'Стажёр'; levelColor = 'var(--destructive)'; }
+  else if (total <= 16) { level = 'Джуниор'; levelColor = 'var(--warning)'; }
+  else if (total <= 26) { level = 'Мидл'; levelColor = 'var(--info)'; }
+  else if (total <= 32) { level = 'Сеньор'; levelColor = 'var(--success)'; }
+  else { level = 'Лид'; levelColor = 'var(--accent-violet)'; }
+
+  // Update ring
+  const ringFill = document.getElementById('result-ring-fill');
+  const offset = 289 - (289 * pct / 100);
+  ringFill.style.strokeDashoffset = offset;
+  ringFill.style.stroke = levelColor;
+  document.getElementById('result-score').textContent = total;
+  document.getElementById('result-level-name').textContent = level;
+  document.getElementById('result-level-name').style.color = levelColor;
+
+  // Bars
+  const barsEl = document.getElementById('result-bars');
+  const colors = ['var(--destructive)','var(--warning)','var(--info)','var(--success)'];
+  barsEl.innerHTML = CRITERIA.map(c => {
+    const v = scores[c.id] || 0;
+    const w = (v / 3 * 100);
+    return `<div class="result-bar-row"><span class="result-bar-label">${c.id.replace('P','')}</span><div class="result-bar-track"><div class="result-bar-fill" style="width:${w}%;background:${colors[v]}"></div></div><span class="result-bar-score">${v}</span></div>`;
+  }).join('');
+
+  // Recs
+  const recsEl = document.getElementById('result-recs');
+  const recs = [];
+  CRITERIA.forEach(c => {
+    const v = scores[c.id];
+    if (v <= 1) {
+      const color = v === 0 ? 'var(--destructive)' : 'var(--warning)';
+      const label = v === 0 ? 'Критично' : 'Нужно дотянуть';
+      recs.push(`<div class="rec-card"><div class="rec-dot" style="background:${color}"></div><div class="rec-text"><strong>${c.id}: ${c.name}</strong> — ${label}<br><span style="color:var(--muted-foreground)">${c.tips.join('. ')}.</span></div></div>`);
+    }
+  });
+  if (recs.length === 0) {
+    recs.push(`<div class="rec-card"><div class="rec-dot" style="background:var(--success)"></div><div class="rec-text"><strong>Отлично!</strong> Все критерии на достойном уровне. Фокус на P07–P09 для перехода на следующий уровень.</div></div>`);
+  }
+  recsEl.innerHTML = recs.join('');
+
+  document.getElementById('grader-results').classList.add('visible');
+  document.getElementById('grader-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetGrader() {
+  Object.keys(scores).forEach(k => delete scores[k]);
+  document.querySelectorAll('.score-btn').forEach(b => b.className = 'score-btn');
+  document.getElementById('grader-results').classList.remove('visible');
+}
+</script>
